@@ -115,6 +115,7 @@ def score_candidate(job: JobRequirements, profile: CandidateProfile, resume_text
         s_lexical=lexical.score,
         s_experience=experience.score,
         s_education=s_education,
+        semantic_available=s_semantic is not None,
         matched_skills=skills.matched,
         missing_skills=skills.missing,
         knockout_flags=flags,

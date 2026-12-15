@@ -30,10 +30,10 @@ class MatchBreakdown(BaseModel):
     s_lexical: float = Field(default=0.0, ge=0, le=100)
     s_experience: float = Field(default=0.0, ge=0, le=100)
     s_education: float = Field(default=0.0, ge=0, le=100)
+    semantic_available: bool = True
     matched_skills: list[str] = Field(default_factory=list)
-    missing_skills: list[str] = Field(default_factory=list)
+    missing_skills: list[str] = Field(default=list)
     knockout_flags: list[str] = Field(default_factory=list)
-
 
 class RankedCandidate(BaseModel):
     rank: int = Field(ge=1)
