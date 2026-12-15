@@ -146,13 +146,14 @@ class ScreeningResult:
 
 
 def screen(job: JobRequirements, jd_text: str, processed: list[ProcessedResume],
-           embed_fn=embed_texts, today: Optional[date] = None) -> ScreeningResult:
+           embed_fn=embed_texts, today: Optional[date] = None,
+           labels: Optional[dict[str, str]] = None) -> ScreeningResult:
     ordered = sorted(processed, key=lambda p: p.filename)   # stable labels between runs
     inputs: list[CandidateInput] = []
     identities: dict[str, ContactInfo] = {}
     filenames: dict[str, str] = {}
     for i, p in enumerate(ordered):
-        label = f"Candidate #A{101 + i}"
+        label = (labels or {}).get(p.sha256) or f"Candidate #A{101 + i}"
         inputs.append(CandidateInput(p.filename, label, _blind_copy(p.profile, label), p.safe_text))
         identities[label] = p.profile.contact
         filenames[label] = p.filename
