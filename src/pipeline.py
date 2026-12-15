@@ -10,10 +10,12 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Callable, Optional
 
+from src.config import get_settings
 from src.explainability.explainer import CandidateExplanation, explain_candidate
 from src.extraction.resume_extractor import EMAIL_RE, extract_resume
 from src.extraction.skill_taxonomy import get_taxonomy
 from src.extraction.structured_llm import embed_texts
+from src.ingestion.router import OcrFn, ingest_files as _router_ingest_files
 from src.schemas.job import JobRequirements, ScoringWeights, SkillRequirement
 from src.schemas.resume import CandidateProfile, ContactInfo
 from src.schemas.scoring import MatchBreakdown, RankedCandidate
@@ -23,6 +25,13 @@ logger = logging.getLogger(__name__)
 
 STATUS_OPTIONS = ["New", "Shortlisted", "Hold", "Rejected"]
 MAX_WORKERS = 4  # parallel Gemini extractions; tenacity (Phase 3) handles rate limits
+
+_ROUTER_STATUS_MAP = {
+    "ok": "success",
+    "success": "success",
+    "duplicate": "duplicate",
+    "failed": "failed",
+}
 
 
 # ================================================================ 1. ingestion adapter
@@ -39,15 +48,35 @@ class IngestedFile:
             self.sha256 = hashlib.sha256(self.text.encode("utf-8")).hexdigest()
 
 
-def ingest_files(files: list[tuple[str, bytes]]) -> list[IngestedFile]:
-    """ADAPT HERE: the only function that touches your Phase 2 router.
+def ingest_files(
+    files: list[tuple[str, bytes]],
+    ocr_fn: Optional[OcrFn] = None,
+) -> list[IngestedFile]:
+    """Adapt src.ingestion.router.ingest_files into pipeline IngestedFile items.
 
-    Input : [(filename, raw_bytes), ...] from the Streamlit uploader (PDF/DOCX/TXT/ZIP).
+    Input : [(filename, raw_bytes), ...] from the UI or API (PDF/DOCX/TXT/ZIP).
     Output: one IngestedFile per file found (ZIPs expand into several), with status
             "success" (+ text, sha256), "duplicate", or "failed" (+ reason).
-    Paste me the output of the grep command and I'll write the body.
     """
-    raise NotImplementedError("Connect ingest_files() to src/ingestion/router.py")
+    if not files:
+        return []
+
+    settings = get_settings()
+    raw_results = _router_ingest_files(files, settings, ocr_fn=ocr_fn)
+
+    adapted: list[IngestedFile] = []
+    for res in raw_results:
+        mapped_status = _ROUTER_STATUS_MAP.get(res.status, "failed")
+        adapted.append(
+            IngestedFile(
+                filename=res.filename,
+                status=mapped_status,
+                text=res.text if mapped_status == "success" else "",
+                sha256=res.sha256,
+                reason=res.reason,
+            )
+        )
+    return adapted
 
 
 # ================================================================ 2. PII handling
