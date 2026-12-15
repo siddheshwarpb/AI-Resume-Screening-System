@@ -72,3 +72,30 @@ def generate_structured(prompt: str, schema: type[T], system_instruction: str) -
         return schema.model_validate_json(response.text)
     except ValidationError as exc:
         raise ValueError(f"Gemini output did not match {schema.__name__}") from exc
+
+
+# ---------------------------------------------------------------- embeddings
+EMBED_BATCH = 100  # the API accepts up to 100 texts per request
+
+
+@retry(
+    retry=retry_if_exception(_is_transient),
+    wait=wait_random_exponential(multiplier=1, max=30),
+    stop=stop_after_attempt(5),
+    reraise=True,
+)
+def _embed_batch(batch: list[str], model: str) -> list[list[float]]:
+    resp = _client().models.embed_content(
+        model=model,
+        contents=batch,
+        config=types.EmbedContentConfig(task_type="SEMANTIC_SIMILARITY"),
+    )
+    return [list(e.values) for e in resp.embeddings]
+
+
+def embed_texts(texts: list[str], model: str = "gemini-embedding-001") -> list[list[float]]:
+    """Turn texts into vectors. Same order in, same order out."""
+    vectors: list[list[float]] = []
+    for i in range(0, len(texts), EMBED_BATCH):
+        vectors.extend(_embed_batch(texts[i:i + EMBED_BATCH], model))
+    return vectors
