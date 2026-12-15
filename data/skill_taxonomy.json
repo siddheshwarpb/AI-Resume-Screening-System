@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "skills": [
+    {"canonical": "Python", "category": "language", "aliases": ["python3", "py3", "cpython"], "parents": []},
+    {"canonical": "Java", "category": "language", "aliases": ["core java", "java8", "java 11", "java 17"], "parents": []},
+    {"canonical": "JavaScript", "category": "language", "aliases": ["js", "ecmascript", "es6", "java script"], "parents": []},
+    {"canonical": "TypeScript", "category": "language", "aliases": ["ts"], "parents": ["JavaScript"]},
+    {"canonical": "C++", "category": "language", "aliases": ["cpp"], "parents": []},
+    {"canonical": "C#", "category": "language", "aliases": ["csharp", "c sharp"], "parents": []},
+    {"canonical": "Go", "category": "language", "aliases": ["golang"], "parents": []},
+    {"canonical": "SQL", "category": "language", "aliases": ["structured query language"], "parents": []},
+
+    {"canonical": "Node.js", "category": "framework", "aliases": ["node", "nodejs", "node js"], "parents": ["JavaScript"]},
+    {"canonical": "React", "category": "framework", "aliases": ["reactjs", "react.js", "react js"], "parents": ["JavaScript"]},
+    {"canonical": "Angular", "category": "framework", "aliases": ["angularjs", "angular.js"], "parents": ["TypeScript"]},
+    {"canonical": "Django", "category": "framework", "aliases": ["django rest framework", "drf"], "parents": ["Python"]},
+    {"canonical": "Flask", "category": "framework", "aliases": [], "parents": ["Python"]},
+    {"canonical": "FastAPI", "category": "framework", "aliases": ["fast api"], "parents": ["Python", "REST APIs"]},
+    {"canonical": "Spring Boot", "category": "framework", "aliases": ["springboot", "spring-boot", "spring"], "parents": ["Java"]},
+    {"canonical": "Streamlit", "category": "framework", "aliases": [], "parents": ["Python"]},
+    {"canonical": "SQLAlchemy", "category": "framework", "aliases": ["sql alchemy"], "parents": ["Python", "SQL"]},
+
+    {"canonical": "REST APIs", "category": "concept", "aliases": ["rest", "restful", "rest api", "restful api", "restful apis"], "parents": []},
+    {"canonical": "GraphQL", "category": "concept", "aliases": ["graph ql"], "parents": []},
+    {"canonical": "Microservices", "category": "concept", "aliases": ["micro services", "microservice architecture"], "parents": []},
+    {"canonical": "CI/CD", "category": "devops", "aliases": ["cicd", "ci cd", "continuous integration", "continuous delivery"], "parents": []},
+
+    {"canonical": "PostgreSQL", "category": "database", "aliases": ["postgres", "psql", "postgre sql"], "parents": ["SQL"]},
+    {"canonical": "MySQL", "category": "database", "aliases": ["my sql"], "parents": ["SQL"]},
+    {"canonical": "MongoDB", "category": "database", "aliases": ["mongo", "mongo db"], "parents": []},
+    {"canonical": "Redis", "category": "database", "aliases": [], "parents": []},
+
+    {"canonical": "AWS", "category": "cloud", "aliases": ["amazon web services", "amazon aws"], "parents": []},
+    {"canonical": "Azure", "category": "cloud", "aliases": ["microsoft azure"], "parents": []},
+    {"canonical": "GCP", "category": "cloud", "aliases": ["google cloud", "google cloud platform"], "parents": []},
+    {"canonical": "Docker", "category": "devops", "aliases": ["docker compose", "dockerfile"], "parents": []},
+    {"canonical": "Kubernetes", "category": "devops", "aliases": ["k8s", "kube"], "parents": []},
+    {"canonical": "Terraform", "category": "devops", "aliases": ["hashicorp terraform"], "parents": []},
+    {"canonical": "Git", "category": "tool", "aliases": ["github", "gitlab"], "parents": []},
+    {"canonical": "Linux", "category": "tool", "aliases": ["unix", "ubuntu"], "parents": []},
+
+    {"canonical": "Machine Learning", "category": "ml", "aliases": ["ml"], "parents": []},
+    {"canonical": "Deep Learning", "category": "ml", "aliases": ["dl"], "parents": ["Machine Learning"]},
+    {"canonical": "NLP", "category": "ml", "aliases": ["natural language processing"], "parents": ["Machine Learning"]},
+    {"canonical": "TensorFlow", "category": "ml", "aliases": ["tf", "tensorflow2"], "parents": ["Python", "Deep Learning"]},
+    {"canonical": "PyTorch", "category": "ml", "aliases": ["torch"], "parents": ["Python", "Deep Learning"]},
+    {"canonical": "scikit-learn", "category": "ml", "aliases": ["sklearn", "scikit learn"], "parents": ["Python", "Machine Learning"]},
+    {"canonical": "Pandas", "category": "ml", "aliases": [], "parents": ["Python"]},
+    {"canonical": "NumPy", "category": "ml", "aliases": ["numpy"], "parents": ["Python"]},
+    {"canonical": "Spark", "category": "data", "aliases": ["apache spark", "pyspark"], "parents": []},
+    {"canonical": "Kafka", "category": "data", "aliases": ["apache kafka"], "parents": []}
+  ]
+}
+
