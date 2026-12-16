@@ -138,11 +138,12 @@ def evaluate_job(job: BenchJob, svc: Services, db, today: date) -> dict:
     rel = [job.relevance[r.candidate_label] for r in ranked]
     scores = [r.total_score for r in ranked]
 
-    exp_pairs = []
-    for pr in processed:
-        predicted = getattr(pr.profile, "total_experience_years", None)
-        if predicted is not None and pr.filename in job.years:
-            exp_pairs.append((float(predicted), job.years[pr.filename]))
+    exp_pairs, exp_detail = [], []
+    for r in sorted(ranked, key=lambda x: x.source_filename):
+        predicted = getattr(r.profile, "total_experience_years", None)
+        if predicted is not None and r.source_filename in job.years:
+            exp_pairs.append((float(predicted), job.years[r.source_filename]))
+            exp_detail.append((r.source_filename, float(predicted), job.years[r.source_filename]))
 
     signals = [{"label": job.relevance[r.candidate_label], **numeric_signals(r.breakdown)}
                for r in ranked]
@@ -151,7 +152,7 @@ def evaluate_job(job: BenchJob, svc: Services, db, today: date) -> dict:
         "metrics": {"ndcg@5": metrics.ndcg_at_k(rel, 5), "ndcg@10": metrics.ndcg_at_k(rel, 10),
                     "p@3": metrics.precision_at_k(rel, 3), "p@5": metrics.precision_at_k(rel, 5),
                     "spearman": metrics.spearman(scores, rel)},
-        "exp_pairs": exp_pairs,
+        "exp_pairs": exp_pairs, "exp_detail": exp_detail,
         "extract_s": extract_s, "cold_score_s": cold_s, "warm_score_s": warm_s,
         "ranking": [{"rank": r.rank, "file": r.candidate_label, "score": r.total_score,
                      "tier": r.fit_tier.value, "human": job.relevance[r.candidate_label]}
@@ -193,9 +194,12 @@ def main() -> int:
 
     for r in reports:
         print(f"\n=== {r['name']} ===")
-        print(f"{'rank':<5}{'file':<10}{'score':>7}  {'tier':<16}human")
-        for row in r["ranking"]:
-            print(f"{row['rank']:<5}{row['file']:<10}{row['score']:>7.1f}  {row['tier']:<16}{row['human']}")
+        print(f"{'rank':<5}{'file':<10}{'score':>7}  {'tier':<16}{'human':<6}sub-scores")
+        for row, sig in zip(r["ranking"], r["signals"]):
+            subs = "  ".join(f"{k.removeprefix('s_')[:5]}={v:5.1f}" for k, v in sig.items() if k != "label")
+            print(f"{row['rank']:<5}{row['file']:<10}{row['score']:>7.1f}  {row['tier']:<16}{row['human']:<6}{subs}")
+        for name, pred, truth in r["exp_detail"]:
+            print(f"  experience {name}: predicted {pred:5.2f}  truth {truth:5.2f}  diff {pred - truth:+.2f}")
         print("  " + "  ".join(f"{k}={fmt(v)}" for k, v in r["metrics"].items()))
 
     print("\n=== Summary (macro-average over jobs) ===")

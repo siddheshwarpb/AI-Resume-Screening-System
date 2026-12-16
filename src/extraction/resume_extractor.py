@@ -121,7 +121,16 @@ def _month_index(d: date) -> int:
 
 def compute_total_experience_years(items: list[ExperienceItem],
                                    today: Optional[date] = None) -> float:
-    """Total years of work experience with overlapping jobs counted ONCE."""
+    """Total years of work experience with overlapping jobs counted ONCE.
+
+    Month-counting convention:
+    - Each date is mapped to the first day of its month ('YYYY-MM' -> that month,
+      start 'YYYY' -> January, end 'YYYY' -> December, 'Present' -> `today`'s month).
+    - Intervals are inclusive of both start and end months (`end_idx - start_idx + 1`),
+      so '2021-01' to '2021-12' is 12 months = 1.0 year.
+    - Overlapping or adjacent-same-month intervals are merged via interval union before
+      summing months, and rounded to 1 decimal place (`round(months / 12, 1)`).
+    """
     today = today or date.today()
     now_idx = _month_index(today)
     spans: list[tuple[int, int]] = []

@@ -109,8 +109,8 @@ class ProcessedResume:
     safe_text: str              # PII-redacted text: what scoring and evidence use
 
 
-def process_resume(f: IngestedFile) -> ProcessedResume:
-    profile = extract_resume(f.text)
+def process_resume(f: IngestedFile, today: Optional[date] = None) -> ProcessedResume:
+    profile = extract_resume(f.text, today=today)
     return ProcessedResume(f.filename, f.sha256, profile, redact_pii(f.text, profile.contact))
 
 
@@ -148,6 +148,7 @@ class ScreeningResult:
 def screen(job: JobRequirements, jd_text: str, processed: list[ProcessedResume],
            embed_fn=embed_texts, today: Optional[date] = None,
            labels: Optional[dict[str, str]] = None) -> ScreeningResult:
+    effective_today = today or date.today()
     ordered = sorted(processed, key=lambda p: p.filename)   # stable labels between runs
     inputs: list[CandidateInput] = []
     identities: dict[str, ContactInfo] = {}
@@ -158,11 +159,11 @@ def screen(job: JobRequirements, jd_text: str, processed: list[ProcessedResume],
         identities[label] = p.profile.contact
         filenames[label] = p.filename
 
-    ranked = score_batch(job, jd_text, inputs, embed_fn=embed_fn, today=today)
+    ranked = score_batch(job, jd_text, inputs, embed_fn=embed_fn, today=effective_today)
     text_by_label = {c.label: c.resume_text for c in inputs}
     explanations = {
         r.candidate_label: explain_candidate(job, r.profile, text_by_label[r.candidate_label],
-                                             r.breakdown, today)
+                                             r.breakdown, effective_today)
         for r in ranked
     }
     return ScreeningResult(job, ranked, explanations, identities, filenames)

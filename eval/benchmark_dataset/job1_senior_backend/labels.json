@@ -3,43 +3,43 @@
   "resumes": {
     "r01.txt": {
       "relevance": 3,
-      "years": 8.83
+      "years": 9.0
     },
     "r02.txt": {
       "relevance": 2,
-      "years": 5.67
+      "years": 5.83
     },
     "r03.txt": {
       "relevance": 1,
-      "years": 2.92
+      "years": 3.0
     },
     "r04.txt": {
       "relevance": 2,
-      "years": 7.75
+      "years": 7.92
     },
     "r05.txt": {
       "relevance": 0,
-      "years": 1.0
+      "years": 1.08
     },
     "r06.txt": {
       "relevance": 1,
-      "years": 6.25
+      "years": 6.42
     },
     "r07.txt": {
       "relevance": 3,
-      "years": 13.83
+      "years": 14.08
     },
     "r08.txt": {
       "relevance": 2,
-      "years": 5.92
+      "years": 6.08
     },
     "r09.txt": {
       "relevance": 0,
-      "years": 7.67
+      "years": 7.83
     },
     "r10.txt": {
       "relevance": 0,
-      "years": 2.08
+      "years": 2.17
     }
   }
 }

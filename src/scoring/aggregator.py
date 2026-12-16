@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Callable, Optional
 
+from src.extraction.resume_extractor import compute_total_experience_years
 from src.extraction.skill_taxonomy import get_taxonomy
 from src.extraction.structured_llm import embed_texts
 from src.schemas.job import JobRequirements, KnockoutType, ScoringWeights
@@ -97,13 +98,25 @@ def assign_tier(total: float, flags: list[str]) -> FitTier:
     return FitTier.LOW
 
 
+def _with_current_experience(profile: CandidateProfile, today: date) -> CandidateProfile:
+    """Recompute total_experience_years from stored dates at scoring time so cached profiles never go stale."""
+    if not profile.experience:
+        return profile
+    years = compute_total_experience_years(profile.experience, today)
+    if years == profile.total_experience_years:
+        return profile
+    return profile.model_copy(update={"total_experience_years": years})
+
+
 def score_candidate(job: JobRequirements, profile: CandidateProfile, resume_text: str,
                     jd_text: str, s_semantic: Optional[float],
                     today: Optional[date] = None) -> ScoredCandidate:
+    effective_today = today or date.today()
+    profile = _with_current_experience(profile, effective_today)
     ctx = SkillContext(profile)
     skills = match_skills(job, profile, ctx)
     lexical = lexical_score(jd_text, resume_text)
-    experience = score_experience(job, profile, today)
+    experience = score_experience(job, profile, effective_today)
     s_education = score_education(job, profile)
     flags = evaluate_knockouts(job, profile, ctx)
 
@@ -150,17 +163,27 @@ def score_batch(job: JobRequirements, jd_text: str, candidates: list[CandidateIn
                 embed_fn: Callable[[list[str]], list[list[float]]] = embed_texts,
                 today: Optional[date] = None) -> list[RankedCandidate]:
     """The whole Phase 4 pipeline for one job and a batch of candidates."""
+    effective_today = today or date.today()
+    refreshed = [
+        CandidateInput(
+            c.filename,
+            c.label,
+            _with_current_experience(c.profile, effective_today),
+            c.resume_text,
+        )
+        for c in candidates
+    ]
     try:
         semantic: list[Optional[float]] = list(
-            semantic_scores(job, [c.profile for c in candidates], embed_fn)
+            semantic_scores(job, [c.profile for c in refreshed], embed_fn)
         )
     except Exception as exc:  # embeddings are optional: degrade gracefully, never crash
         logger.warning("Semantic scoring unavailable (%s); rescaling the other weights.",
                        type(exc).__name__)
-        semantic = [None] * len(candidates)
+        semantic = [None] * len(refreshed)
 
     scored = [
-        score_candidate(job, c.profile, c.resume_text, jd_text, s, today)
-        for c, s in zip(candidates, semantic)
+        score_candidate(job, c.profile, c.resume_text, jd_text, s, effective_today)
+        for c, s in zip(refreshed, semantic)
     ]
-    return rank_candidates(candidates, scored)
+    return rank_candidates(refreshed, scored)

@@ -57,7 +57,13 @@ def relevant_years(job: JobRequirements, profile: CandidateProfile,
 
 def score_experience(job: JobRequirements, profile: CandidateProfile,
                      today: Optional[date] = None) -> ExperienceResult:
-    rel = relevant_years(job, profile, today)
+    effective_today = today or date.today()
+    total_years = (
+        compute_total_experience_years(profile.experience, effective_today)
+        if profile.experience
+        else profile.total_experience_years
+    )
+    rel = relevant_years(job, profile, effective_today)
     parts: list[tuple[float, float]] = []
 
     if job.min_years_experience:  # None or 0 means "no requirement"
@@ -66,11 +72,11 @@ def score_experience(job: JobRequirements, profile: CandidateProfile,
 
     level_min = SENIORITY_MIN_YEARS.get(job.seniority_level, 0)
     if level_min > 0:
-        ratio = min(1.0, profile.total_experience_years / level_min)
+        ratio = min(1.0, total_years / level_min)
         parts.append((SENIORITY_WEIGHT, 100 * ratio ** DECAY_POWER))
 
     if parts:
         score = sum(w * s for w, s in parts) / sum(w for w, _ in parts)
     else:
         score = 100.0  # nothing required
-    return ExperienceResult(round(score, 2), rel, profile.total_experience_years)
+    return ExperienceResult(round(score, 2), rel, total_years)
