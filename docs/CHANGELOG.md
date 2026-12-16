@@ -43,5 +43,14 @@ Provides two unseen, non-backend benchmark roles so weight and embedding calibra
 ### Why
 Allows reproducible weight/job sweeps on the warm cache without editing code and prepares the harness for multi-job held-out tuning in 6.E.
 
+## [Phase 6.E & 6.F] - Multi-Job Baseline, Held-Out Tuning & Phase 6 Gate
+### Changed
+- **`eval/baseline_report.json`**: Committed clean 3-job (30-resume) baseline evaluation report (`macro NDCG@10 = 0.979`, `Spearman = 0.929`, `experience MAE = 0.017 yrs`).
+- **`docs/TUNING.md`**: Documented the 32-trial grid search on `job2_data_science`, held-out verification on `job1` and `job3`, probe verification, and the decision to keep default weights and embedding calibration constants.
+
+### Why
+Verifies generalization across three distinct technical roles (Backend, Data Science/ML, DevOps) without overfitting to Job 1, and records reproducible baseline metrics prior to Phase 7 deployment.
+
+
 
 
