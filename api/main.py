@@ -2,10 +2,12 @@
 
 import logging
 import os
+import time
+import uuid
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -14,7 +16,7 @@ from api.deps import _configured_api_key, get_db
 from api.routes import candidates, jobs
 from src import service
 from src.storage.database import init_db
-from src.utils.logging_config import setup_logging
+from src.utils.logging_config import reset_request_id, set_request_id, setup_logging
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -36,6 +38,30 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="AI Resume Screening API", version="1.0.0", lifespan=lifespan)
 app.include_router(jobs.router)
 app.include_router(candidates.router)
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    token = set_request_id(req_id)
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    finally:
+        reset_request_id(token)
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
+    logger.info(
+        "http_request",
+        extra={
+            "request_id": req_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": response.status_code,
+            "elapsed_ms": elapsed_ms,
+        },
+    )
+    response.headers["X-Request-ID"] = req_id
+    return response
 
 
 @app.exception_handler(service.NotFound)

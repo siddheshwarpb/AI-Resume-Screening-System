@@ -145,3 +145,41 @@ def test_production_mode_requires_api_key(monkeypatch):
     with pytest.raises(RuntimeError, match="API_KEY"):
         with TestClient(app):
             pass
+
+
+def test_request_id_and_no_pii_in_upload_logs(client, caplog):
+    c, _ = client
+    jid = new_job(c)
+    with caplog.at_level("INFO"):
+        resp = c.post(f"/jobs/{jid}/resumes", files=files(), headers={"X-Request-ID": "req-123"})
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Request-ID") == "req-123"
+
+    log_blob = "\n".join(f"{r.getMessage()} {r.__dict__}" for r in caplog.records)
+    assert "req-123" in log_blob
+    for pii in ("Asha", "asha@x.com", "Bob Roy", "bob@x.com", "asha.txt", "Built APIs"):
+        assert pii not in log_blob
+
+
+def test_delete_candidate_and_job_cascades(client, db):
+    from src.storage.database import Candidate, CandidateScore, Job, Resume, ScreeningRun
+
+    c, _ = client
+    jid = new_job(c)
+    c.post(f"/jobs/{jid}/resumes", files=files())
+    rankings = c.post(f"/jobs/{jid}/screen", json={}).json()["rankings"]
+    cid_one = rankings[0]["candidate_id"]
+
+    assert c.delete(f"/candidates/{cid_one}").status_code == 204
+    assert c.delete(f"/candidates/{cid_one}").status_code == 404
+    assert db.query(Candidate).count() == 1
+    assert db.query(Resume).count() == 1
+    assert db.query(CandidateScore).count() == 1
+
+    assert c.delete(f"/jobs/{jid}").status_code == 204
+    assert c.delete(f"/jobs/{jid}").status_code == 404
+    assert db.query(Job).count() == 0
+    assert db.query(Candidate).count() == 0
+    assert db.query(Resume).count() == 0
+    assert db.query(ScreeningRun).count() == 0
+    assert db.query(CandidateScore).count() == 0

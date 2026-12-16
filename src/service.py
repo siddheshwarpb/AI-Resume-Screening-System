@@ -265,3 +265,19 @@ def set_status(db: Session, candidate_id: int, status: str) -> Candidate:
     cand.status = status
     db.commit()
     return cand
+
+
+def delete_job(db: Session, job_id: int) -> None:
+    job = get_job(db, job_id)
+    db.delete(job)
+    db.commit()
+    logger.info("job_deleted", extra={"job_id": job_id})
+
+
+def delete_candidate(db: Session, candidate_id: int) -> None:
+    cand = db.get(Candidate, candidate_id)
+    if cand is None:
+        raise NotFound(f"Candidate {candidate_id} not found")
+    db.delete(cand)
+    db.commit()
+    logger.info("candidate_deleted", extra={"candidate_id": candidate_id})

@@ -4,7 +4,24 @@ import json
 import logging
 import re
 import sys
+from contextvars import ContextVar
 from datetime import UTC, datetime
+from typing import Optional
+
+_REQUEST_ID: ContextVar[Optional[str]] = ContextVar("request_id", default=None)
+
+
+def set_request_id(request_id: Optional[str]):
+    return _REQUEST_ID.set(request_id)
+
+
+def reset_request_id(token) -> None:
+    _REQUEST_ID.reset(token)
+
+
+def get_request_id() -> Optional[str]:
+    return _REQUEST_ID.get()
+
 
 # Attributes every LogRecord already has; anything else came from `extra={...}`.
 _STANDARD_ATTRS = set(logging.LogRecord("", 0, "", 0, "", (), None).__dict__) | {
@@ -25,6 +42,9 @@ class JsonFormatter(logging.Formatter):
             "logger": record.name,
             "message": record.getMessage(),
         }
+        req_id = get_request_id()
+        if req_id is not None:
+            payload["request_id"] = req_id
         for key, value in record.__dict__.items():
             if key not in _STANDARD_ATTRS:
                 payload[key] = value

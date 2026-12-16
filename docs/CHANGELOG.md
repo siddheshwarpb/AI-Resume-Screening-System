@@ -80,6 +80,17 @@ Provides reproducible multi-service deployment without baking secrets or System/
 ### Why
 Automates lint, formatting, unit/integration tests, and Docker build verification on every push and PR to `main`, while keeping paid evaluation runs strictly manual.
 
+## [Phase 7.4] - Security, Request-ID Observability & PII Deletion Endpoints
+### Changed
+- **`src/utils/logging_config.py` & `api/main.py`**: Added `X-Request-ID` HTTP middleware with `ContextVar` injection so every JSON log line carries `request_id` (plus method/path/status/elapsed_ms) without logging any PII or payloads.
+- **`src/service.py`, `api/routes/jobs.py`, `api/routes/candidates.py`**: Added `DELETE /jobs/{job_id}` and `DELETE /candidates/{candidate_id}` endpoints (`204` / `404`) relying on ORM cascades to purge candidate/resume/score records.
+- **`tests/test_api.py`**: Added `test_request_id_and_no_pii_in_upload_logs` and `test_delete_candidate_and_job_cascades`.
+
+### Security Audit Notes
+- `pip-audit -r requirements.txt`: Reported `PYSEC-2026-1845` on `pytest 8.4.2` (fix in `9.0.3`; left un-upgraded per policy, dev/test dependency only).
+- Git history secret scan: `.env` has `0` commits in history; the only `"AIza"` match in git history is the scrubbing regex in `src/utils/logging_config.py`.
+
+
 
 
 

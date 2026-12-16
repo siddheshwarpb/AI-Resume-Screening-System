@@ -79,3 +79,8 @@ def screen_job(
 @router.get("/{job_id}/rankings", response_model=service.RankingsOut)
 def rankings(job_id: int, blind: bool = True, db: Session = Depends(get_db)):
     return service.get_rankings(db, job_id, blind=blind)
+
+
+@router.delete("/{job_id}", status_code=204)
+def delete_job(job_id: int, db: Session = Depends(get_db)):
+    service.delete_job(db, job_id)
