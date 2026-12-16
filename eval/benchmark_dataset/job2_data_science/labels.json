@@ -2,43 +2,43 @@
   "rubric": "3=fast-track, 2=interview, 1=probably pass, 0=no fit",
   "resumes": {
     "r01.txt": {
-      "relevance": null,
+      "relevance": 3,
       "years": 7.0
     },
     "r02.txt": {
-      "relevance": null,
+      "relevance": 3,
       "years": 14.83
     },
     "r03.txt": {
-      "relevance": null,
+      "relevance": 3,
       "years": 6.42
     },
     "r04.txt": {
-      "relevance": null,
+      "relevance": 1,
       "years": 7.92
     },
     "r05.txt": {
-      "relevance": null,
+      "relevance": 1,
       "years": 7.5
     },
     "r06.txt": {
-      "relevance": null,
+      "relevance": 0,
       "years": 1.17
     },
     "r07.txt": {
-      "relevance": null,
+      "relevance": 0,
       "years": 6.83
     },
     "r08.txt": {
-      "relevance": null,
+      "relevance": 0,
       "years": 6.5
     },
     "r09.txt": {
-      "relevance": null,
+      "relevance": 2,
       "years": 6.5
     },
     "r10.txt": {
-      "relevance": null,
+      "relevance": 0,
       "years": 1.83
     }
   }
