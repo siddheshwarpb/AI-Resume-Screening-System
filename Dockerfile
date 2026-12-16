@@ -7,7 +7,8 @@ WORKDIR /app
 
 COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --upgrade pip && pip install -r requirements.txt
+    pip install --no-input --timeout=180 --retries=10 --upgrade pip && \
+    pip install --no-input --timeout=180 --retries=10 --prefer-binary -r requirements.txt
 
 COPY alembic.ini .
 COPY alembic ./alembic
