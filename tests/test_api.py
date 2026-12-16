@@ -133,3 +133,11 @@ def test_api_key_is_enforced_when_configured(client, monkeypatch):
 def test_health(client):
     c, _ = client
     assert c.get("/health").json() == {"status": "ok"}
+
+
+def test_production_mode_requires_api_key(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="API_KEY"):
+        with TestClient(app):
+            pass

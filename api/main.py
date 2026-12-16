@@ -9,10 +9,11 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from api.deps import get_db
+from api.deps import _configured_api_key, get_db
 from api.routes import candidates, jobs
 from src import service
 from src.storage.database import init_db
+from src.utils.logging_config import setup_logging
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -20,8 +21,13 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    setup_logging(os.getenv("LOG_LEVEL", "INFO"))
+    app_env = os.getenv("APP_ENV", "development").strip().lower()
+    if app_env == "production" and not _configured_api_key():
+        logger.error("API_KEY must be set when APP_ENV=production; refusing to start.")
+        raise RuntimeError("API_KEY must be set when APP_ENV=production")
     init_db()
-    if not os.getenv("API_KEY"):
+    if not _configured_api_key():
         logger.warning("API_KEY is not set: the API is open to anyone who can reach it.")
     yield
 

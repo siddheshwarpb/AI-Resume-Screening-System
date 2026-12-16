@@ -61,6 +61,17 @@ Verifies generalization across three distinct technical roles (Backend, Data Sci
 ### Why
 Prevents silent foreign-key orphans on SQLite, stops relative-path DB splits when launched from different working directories, and prepares PostgreSQL + `pgvector` migrations for containerized deployment.
 
+## [Phase 7.2] - Containerization & Production Guard
+### Changed
+- **`Dockerfile` & `.dockerignore`**: Built non-root `python:3.12-slim` image with layer-cached `requirements.txt`, excluding `.env`, caches, and local DB/eval artifacts.
+- **`docker-compose.yml`**: Configured `db` (`pgvector/pgvector:pg16`), `api` (`alembic upgrade head && uvicorn`), and `ui` (`streamlit run app.py`) with healthchecks, named `pgdata` volume, bounded JSON logs, and runtime secret injection.
+- **`api/main.py` & `.env.example`**: Added `APP_ENV=production` guard refusing startup when `API_KEY` is unset; documented `APP_ENV` and `POSTGRES_*` variables in `.env.example`.
+- **`tests/test_api.py`**: Added `test_production_mode_requires_api_key`.
+
+### Why
+Provides reproducible multi-service deployment without baking secrets or System/Poppler bloat into container images, and ensures unauthenticated production starts fail closed.
+
+
 
 
 
