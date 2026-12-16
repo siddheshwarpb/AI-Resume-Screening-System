@@ -113,6 +113,15 @@ Ensures a new developer or operator can configure, run, test, evaluate, and safe
 ### Why
 Resolved a silent password-masking bug when `uvicorn` ran programmatic Alembic migrations against PostgreSQL and verified the entire containerized stack end-to-end.
 
+## [Post-Phase 7 Debug] - Streamlit JD-Edit Persistence Fix & UI Tests
+### Changed
+- **`app.py`**: Fixed `ss.job = base.model_copy(...)` being mistakenly indented inside `if ko_degree and education:` (which previously discarded role/skills/weights/knockout edits whenever `ko_degree` was unchecked), and replaced deprecated `use_container_width=True` with `width="stretch"` on `st.data_editor`.
+- **`tests/test_app_ui.py`**: Added `streamlit.testing.v1.AppTest` tests verifying `app.py` renders all tabs without errors and persists JD edits when `ko_degree` is unchecked.
+
+### Why
+Caught during end-to-end project debugging so recruiter weight/skill/knockout edits in Tab 1 actually apply to re-scoring and screening.
+
+
 
 
 

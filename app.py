@@ -183,18 +183,18 @@ with tab_job:
                 )
             )
 
-            ss.job = base.model_copy(
-                update=dict(
-                    role_title=role.strip() or base.role_title,
-                    seniority_level=seniority,
-                    min_years_experience=min_years or None,
-                    required_education=education,
-                    must_have_skills=must,
-                    nice_to_have_skills=nice,
-                    weights=weights,
-                    knockout_rules=rules,
-                )
+        ss.job = base.model_copy(
+            update=dict(
+                role_title=role.strip() or base.role_title,
+                seniority_level=seniority,
+                min_years_experience=min_years or None,
+                required_education=education,
+                must_have_skills=must,
+                nice_to_have_skills=nice,
+                weights=weights,
+                knockout_rules=rules,
             )
+        )
 
 
 # ================================================================ 2. upload & screen
@@ -290,7 +290,7 @@ with tab_board:
         edited = st.data_editor(
             view,
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             key=f"board_{abs(hash(sig))}",
             disabled=[c for c in view.columns if c != "Status"],
             column_config={
