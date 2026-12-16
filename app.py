@@ -1,4 +1,5 @@
 """Recruiter workspace. UI only: all logic lives in src/."""
+
 import math
 
 import pandas as pd
@@ -6,9 +7,18 @@ import streamlit as st
 
 from src.extraction.jd_extractor import extract_job_requirements
 from src.extraction.structured_llm import _setting
-from src.pipeline import (STATUS_OPTIONS, display_name, extract_all, hiring_summary_md,
-                          ingest_files, leaderboard_rows, parse_skill_lines, rows_to_csv,
-                          screen, weighted_contributions)
+from src.pipeline import (
+    STATUS_OPTIONS,
+    display_name,
+    extract_all,
+    hiring_summary_md,
+    ingest_files,
+    leaderboard_rows,
+    parse_skill_lines,
+    rows_to_csv,
+    screen,
+    weighted_contributions,
+)
 from src.schemas.job import KnockoutRule, KnockoutType, ScoringWeights, SeniorityLevel
 from src.schemas.resume import DegreeLevel
 from src.schemas.scoring import FitTier
@@ -20,21 +30,28 @@ st.title("AI Resume Screening")
 try:
     _setting("GOOGLE_API_KEY")
 except Exception:
-    st.error("GOOGLE_API_KEY is missing or the configuration is invalid. "
-             "Add it to your .env file and restart the app.")
+    st.error("GOOGLE_API_KEY is missing or the configuration is invalid. Add it to your .env file and restart the app.")
     st.stop()
 
 # ---------------------------------------------------------------- session state
 ss = st.session_state
-for key, default in {"job": None, "job_version": 0, "jd_text": "", "jd_input": "",
-                     "profile_cache": {}, "processed": [], "result": None,
-                     "statuses": {}, "report": None}.items():
+for key, default in {
+    "job": None,
+    "job_version": 0,
+    "jd_text": "",
+    "jd_input": "",
+    "profile_cache": {},
+    "processed": [],
+    "result": None,
+    "statuses": {},
+    "report": None,
+}.items():
     ss.setdefault(key, default)
 
 blind = st.sidebar.checkbox(
     "Blind Screening Mode",
     help="Hides names, contact details, filenames and graduation years. Scoring never sees "
-         "them either way. Institutions, employers and dates of employment are not masked.",
+    "them either way. Institutions, employers and dates of employment are not masked.",
 )
 st.sidebar.caption("Scores come from code, not from the LLM, so the same inputs always give the same scores.")
 
@@ -65,8 +82,10 @@ with tab_job:
                     ss.jd_text = jd_text
                     ss.job_version += 1
                 except Exception as exc:
-                    st.error(f"Could not parse the job description ({type(exc).__name__}). "
-                             "Check your API key and connection, then try again.")
+                    st.error(
+                        f"Could not parse the job description ({type(exc).__name__}). "
+                        "Check your API key and connection, then try again."
+                    )
 
     if ss.job:
         base, v = ss.job, ss.job_version
@@ -76,19 +95,34 @@ with tab_job:
         c1, c2, c3, c4 = st.columns(4)
         role = c1.text_input("Role title", base.role_title, key=f"role_{v}")
         levels = list(SeniorityLevel)
-        seniority = c2.selectbox("Seniority", levels, index=levels.index(base.seniority_level),
-                                 format_func=lambda s: s.value, key=f"sen_{v}")
-        min_years = c3.number_input("Min. relevant years (0 = none)", 0.0, 40.0,
-                                    float(base.min_years_experience or 0), step=0.5, key=f"yrs_{v}")
+        seniority = c2.selectbox(
+            "Seniority", levels, index=levels.index(base.seniority_level), format_func=lambda s: s.value, key=f"sen_{v}"
+        )
+        min_years = c3.number_input(
+            "Min. relevant years (0 = none)", 0.0, 40.0, float(base.min_years_experience or 0), step=0.5, key=f"yrs_{v}"
+        )
         degrees = [None, *DegreeLevel]
-        education = c4.selectbox("Required education", degrees, index=degrees.index(base.required_education),
-                                 format_func=lambda d: "None" if d is None else d.value, key=f"edu_{v}")
+        education = c4.selectbox(
+            "Required education",
+            degrees,
+            index=degrees.index(base.required_education),
+            format_func=lambda d: "None" if d is None else d.value,
+            key=f"edu_{v}",
+        )
 
         s1, s2 = st.columns(2)
-        must_txt = s1.text_area("Must-have skills (one per line)",
-                                "\n".join(r.name for r in base.must_have_skills), height=170, key=f"must_{v}")
-        nice_txt = s2.text_area("Nice-to-have skills (one per line)",
-                                "\n".join(r.name for r in base.nice_to_have_skills), height=170, key=f"nice_{v}")
+        must_txt = s1.text_area(
+            "Must-have skills (one per line)",
+            "\n".join(r.name for r in base.must_have_skills),
+            height=170,
+            key=f"must_{v}",
+        )
+        nice_txt = s2.text_area(
+            "Nice-to-have skills (one per line)",
+            "\n".join(r.name for r in base.nice_to_have_skills),
+            height=170,
+            key=f"nice_{v}",
+        )
         must, nice = parse_skill_lines(must_txt, nice_txt)
         unknown = [r.name for r in (*must, *nice) if r.canonical_name is None]
         if unknown:
@@ -98,47 +132,71 @@ with tab_job:
         st.caption("Drag freely: the five weights are automatically scaled to add up to 100%.")
         names = ["Skills", "Semantic similarity", "Keyword match", "Experience", "Education"]
         cols = st.columns(5)
-        raw = [cols[i].slider(names[i], 0, 100, int(round(getattr(base.weights, f"w{i + 1}") * 100)),
-                              key=f"w{i + 1}_{v}") for i in range(5)]
+        raw = [
+            cols[i].slider(names[i], 0, 100, int(round(getattr(base.weights, f"w{i + 1}") * 100)), key=f"w{i + 1}_{v}")
+            for i in range(5)
+        ]
         if sum(raw) == 0:
             st.warning("All weights are 0, so the defaults are being used.")
             weights = ScoringWeights()
         else:
             weights = ScoringWeights(**{f"w{i + 1}": raw[i] / sum(raw) for i in range(5)})
-            st.caption("Effective weights: " + " · ".join(f"{n} {w * 100:.0f}%" for n, w in zip(
-                names, [weights.w1, weights.w2, weights.w3, weights.w4, weights.w5])))
+            st.caption(
+                "Effective weights: "
+                + " · ".join(
+                    f"{n} {w * 100:.0f}%"
+                    for n, w in zip(names, [weights.w1, weights.w2, weights.w3, weights.w4, weights.w5])
+                )
+            )
 
         st.subheader("Knockout rules")
-        st.caption("A candidate who fails a rule is not hidden. They are flagged 'Disqualified / Review' "
-                   "with the reason, so a human decides.")
+        st.caption(
+            "A candidate who fails a rule is not hidden. They are flagged 'Disqualified / Review' "
+            "with the reason, so a human decides."
+        )
         k1, k2, k3 = st.columns(3)
-        ko_years = k1.checkbox("Flag candidates below the minimum years (uses total years)",
-                               disabled=not min_years, key=f"kyrs_{v}")
-        ko_skills = k2.multiselect("Mandatory skills", [r.canonical_name or r.name for r in must],
-                                   key=f"kskill_{v}")
-        ko_degree = k3.checkbox("Flag candidates below the required degree",
-                                disabled=education is None, key=f"kdeg_{v}")
+        ko_years = k1.checkbox(
+            "Flag candidates below the minimum years (uses total years)", disabled=not min_years, key=f"kyrs_{v}"
+        )
+        ko_skills = k2.multiselect("Mandatory skills", [r.canonical_name or r.name for r in must], key=f"kskill_{v}")
+        ko_degree = k3.checkbox(
+            "Flag candidates below the required degree", disabled=education is None, key=f"kdeg_{v}"
+        )
 
         rules = []
         if ko_years and min_years:
-            rules.append(KnockoutRule(rule_type=KnockoutType.MIN_YEARS, value=f"{min_years:g}",
-                                      description="Minimum total years of experience"))
-        rules += [KnockoutRule(rule_type=KnockoutType.REQUIRED_SKILL, value=s,
-                               description=f"Must have {s}") for s in ko_skills]
+            rules.append(
+                KnockoutRule(
+                    rule_type=KnockoutType.MIN_YEARS,
+                    value=f"{min_years:g}",
+                    description="Minimum total years of experience",
+                )
+            )
+        rules += [
+            KnockoutRule(rule_type=KnockoutType.REQUIRED_SKILL, value=s, description=f"Must have {s}")
+            for s in ko_skills
+        ]
         if ko_degree and education:
-            rules.append(KnockoutRule(rule_type=KnockoutType.REQUIRED_DEGREE, value=education.value,
-                                      description="Minimum degree"))
+            rules.append(
+                KnockoutRule(
+                    rule_type=KnockoutType.REQUIRED_DEGREE, value=education.value, description="Minimum degree"
+                )
+            )
 
-            ss.job = base.model_copy(update=dict(
-            role_title=role.strip() or base.role_title,
-            seniority_level=seniority,
-            min_years_experience=min_years or None,
-            required_education=education,
-            must_have_skills=must,
-            nice_to_have_skills=nice,
-            weights=weights,
-            knockout_rules=rules,
-        ))
+            ss.job = base.model_copy(
+                update=dict(
+                    role_title=role.strip() or base.role_title,
+                    seniority_level=seniority,
+                    min_years_experience=min_years or None,
+                    required_education=education,
+                    must_have_skills=must,
+                    nice_to_have_skills=nice,
+                    weights=weights,
+                    knockout_rules=rules,
+                )
+            )
+
+
 # ================================================================ 2. upload & screen
 def run_screening(uploads):
     progress = st.progress(0.0, text="Reading files…")
@@ -168,16 +226,16 @@ def run_screening(uploads):
     ss.processed = processed
     ss.result = screen(ss.job, ss.jd_text, processed)
     ss.statuses = {}
-    ss.report = {"files": len(ingested), "processed": len(processed),
-                 "duplicates": len(duplicates), "failed": failed}
+    ss.report = {"files": len(ingested), "processed": len(processed), "duplicates": len(duplicates), "failed": failed}
     progress.empty()
 
 
 with tab_upload:
     if not ss.job:
         st.info("Parse a job description in step 1 first.")
-    uploads = st.file_uploader("Resumes (PDF, DOCX, TXT or ZIP)", type=["pdf", "docx", "txt", "zip"],
-                               accept_multiple_files=True)
+    uploads = st.file_uploader(
+        "Resumes (PDF, DOCX, TXT or ZIP)", type=["pdf", "docx", "txt", "zip"], accept_multiple_files=True
+    )
     if st.button("Screen candidates", type="primary", disabled=not (uploads and ss.job)):
         run_screening(uploads)
 
@@ -215,8 +273,9 @@ with tab_board:
         status_f = f3.multiselect("Status", STATUS_OPTIONS)
         ymax = float(max(1, math.ceil(df["Years"].max())))
         years = f4.slider("Years of experience", 0.0, ymax, (0.0, ymax), step=0.5)
-        need = st.multiselect("Must include these skills",
-                              [r.canonical_name or r.name for r in ss.result.job.must_have_skills])
+        need = st.multiselect(
+            "Must include these skills", [r.canonical_name or r.name for r in ss.result.job.must_have_skills]
+        )
 
         mask = (df["Score"] >= min_score) & df["Years"].between(*years)
         if tiers:
@@ -229,7 +288,10 @@ with tab_board:
 
         sig = f"{min_score}|{tiers}|{status_f}|{years}|{need}|{blind}"
         edited = st.data_editor(
-            view, hide_index=True, use_container_width=True, key=f"board_{abs(hash(sig))}",
+            view,
+            hide_index=True,
+            use_container_width=True,
+            key=f"board_{abs(hash(sig))}",
             disabled=[c for c in view.columns if c != "Status"],
             column_config={
                 "Status": st.column_config.SelectboxColumn("Status", options=STATUS_OPTIONS, required=True),
@@ -238,8 +300,10 @@ with tab_board:
         )
         for _, row in edited.iterrows():
             ss.statuses[row["ID"]] = row["Status"]
-        st.caption(f"Showing {len(view)} of {len(df)} candidates. "
-                   "Semantic is blank when the embedding service was unavailable.")
+        st.caption(
+            f"Showing {len(view)} of {len(df)} candidates. "
+            "Semantic is blank when the embedding service was unavailable."
+        )
 
 # ================================================================ 4. candidate detail
 with tab_detail:
@@ -247,7 +311,7 @@ with tab_detail:
         st.info("Screen some candidates in step 2 first.")
     else:
         rank_of = {r.candidate_label: r.rank for r in ss.result.ranked}
-        label = st.selectbox("Candidate", list(rank_of), format_func=lambda l: f"#{rank_of[l]}  {name_of(l)}")
+        label = st.selectbox("Candidate", list(rank_of), format_func=lambda lbl: f"#{rank_of[lbl]}  {name_of(lbl)}")
         cand = next(r for r in ss.result.ranked if r.candidate_label == label)
         ex = ss.result.explanations[label]
         b = cand.breakdown
@@ -274,15 +338,23 @@ with tab_detail:
             st.subheader("Where the score comes from")
             contrib = weighted_contributions(ss.result.job.weights, b)
             st.bar_chart(pd.Series(contrib, name="Points"))
-            st.caption("Points each signal added to the total score." +
-                       ("" if b.semantic_available else " Semantic similarity was unavailable, "
-                        "so the other weights were rescaled."))
+            st.caption(
+                "Points each signal added to the total score."
+                + (
+                    ""
+                    if b.semantic_available
+                    else " Semantic similarity was unavailable, so the other weights were rescaled."
+                )
+            )
         with right:
             st.subheader("Gaps")
             st.text("\n".join(f"• {g}" for g in ex.gaps) if ex.gaps else "No gaps found.")
             st.subheader("Suggested interview questions")
-            st.text("\n\n".join(f"{i}. {q}" for i, q in enumerate(ex.interview_questions, 1))
-                    if ex.interview_questions else "None. Every requirement is evidenced.")
+            st.text(
+                "\n\n".join(f"{i}. {q}" for i, q in enumerate(ex.interview_questions, 1))
+                if ex.interview_questions
+                else "None. Every requirement is evidenced."
+            )
 
         st.subheader("Evidence from the resume")
         if not ex.evidence:
@@ -305,13 +377,15 @@ with tab_compare:
                 with col:
                     st.subheader(name_of(lab))
                     st.metric("Score", f"{cand.total_score:.1f}")
-                    st.text(f"Tier: {cand.fit_tier.value}\n"
-                            f"Skills: {b.s_skills:.0f}\n"
-                            f"Semantic: {b.s_semantic:.0f}" + ("" if b.semantic_available else " (n/a)") + "\n"
-                            f"Keywords: {b.s_lexical:.0f}\n"
-                            f"Experience: {b.s_experience:.0f}\n"
-                            f"Education: {b.s_education:.0f}\n"
-                            f"Years: {cand.profile.total_experience_years:g}")
+                    st.text(
+                        f"Tier: {cand.fit_tier.value}\n"
+                        f"Skills: {b.s_skills:.0f}\n"
+                        f"Semantic: {b.s_semantic:.0f}" + ("" if b.semantic_available else " (n/a)") + "\n"
+                        f"Keywords: {b.s_lexical:.0f}\n"
+                        f"Experience: {b.s_experience:.0f}\n"
+                        f"Education: {b.s_education:.0f}\n"
+                        f"Years: {cand.profile.total_experience_years:g}"
+                    )
                     st.text("Matched: " + (", ".join(b.matched_skills) or "none"))
                     st.text("Missing: " + (", ".join(b.missing_skills) or "none"))
                     if b.knockout_flags:
@@ -323,7 +397,10 @@ with tab_compare:
         rows = leaderboard_rows(ss.result, ss.statuses, blind)
         e1, e2 = st.columns(2)
         e1.download_button("Download leaderboard (CSV)", rows_to_csv(rows), "screening_results.csv", "text/csv")
-        e2.download_button("Download hiring summary (Markdown)",
-                           hiring_summary_md(ss.result, ss.statuses, blind),
-                           "hiring_summary.md", "text/markdown",
-                           help="Includes candidates whose status is Shortlisted.")
+        e2.download_button(
+            "Download hiring summary (Markdown)",
+            hiring_summary_md(ss.result, ss.statuses, blind),
+            "hiring_summary.md",
+            "text/markdown",
+            help="Includes candidates whose status is Shortlisted.",
+        )

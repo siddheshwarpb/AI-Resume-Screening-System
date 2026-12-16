@@ -1,7 +1,8 @@
 """Database models and sessions. SQLite for development; set DATABASE_URL for PostgreSQL."""
+
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Optional
 
@@ -19,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class Base(DeclarativeBase):
@@ -32,7 +33,7 @@ class Job(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     role_title: Mapped[str] = mapped_column(String(300))
     jd_text: Mapped[str] = mapped_column(Text)
-    requirements_json: Mapped[str] = mapped_column(Text)      # JobRequirements
+    requirements_json: Mapped[str] = mapped_column(Text)  # JobRequirements
     candidates: Mapped[list["Candidate"]] = relationship(back_populates="job", cascade="all, delete-orphan")
     runs: Mapped[list["ScreeningRun"]] = relationship(back_populates="job", cascade="all, delete-orphan")
 
@@ -42,9 +43,9 @@ class Candidate(Base):
     __table_args__ = (UniqueConstraint("job_id", "label"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), index=True)
-    label: Mapped[str] = mapped_column(String(50))            # "Candidate #A101"
+    label: Mapped[str] = mapped_column(String(50))  # "Candidate #A101"
     status: Mapped[str] = mapped_column(String(20), default="New")
-    profile_json: Mapped[str] = mapped_column(Text)           # CandidateProfile. Contains PII (contact).
+    profile_json: Mapped[str] = mapped_column(Text)  # CandidateProfile. Contains PII (contact).
     job: Mapped[Job] = relationship(back_populates="candidates")
     resumes: Mapped[list["Resume"]] = relationship(back_populates="candidate", cascade="all, delete-orphan")
     notes: Mapped[list["RecruiterNote"]] = relationship(cascade="all, delete-orphan")
@@ -61,7 +62,7 @@ class Resume(Base):
     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), index=True)
     filename: Mapped[str] = mapped_column(String(500))
     sha256: Mapped[str] = mapped_column(String(64))
-    safe_text: Mapped[str] = mapped_column(Text)              # PII-redacted. The original is never stored.
+    safe_text: Mapped[str] = mapped_column(Text)  # PII-redacted. The original is never stored.
     candidate: Mapped[Candidate] = relationship(back_populates="resumes")
 
 
@@ -70,7 +71,7 @@ class ScreeningRun(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    requirements_json: Mapped[str] = mapped_column(Text)      # snapshot: the weights and rules USED
+    requirements_json: Mapped[str] = mapped_column(Text)  # snapshot: the weights and rules USED
     job: Mapped[Job] = relationship(back_populates="runs")
     scores: Mapped[list["CandidateScore"]] = relationship(back_populates="run", cascade="all, delete-orphan")
 
@@ -83,8 +84,8 @@ class CandidateScore(Base):
     rank: Mapped[int]
     total_score: Mapped[float]
     fit_tier: Mapped[str] = mapped_column(String(40))
-    breakdown_json: Mapped[str] = mapped_column(Text)         # MatchBreakdown
-    explanation_json: Mapped[str] = mapped_column(Text)       # CandidateExplanation
+    breakdown_json: Mapped[str] = mapped_column(Text)  # MatchBreakdown
+    explanation_json: Mapped[str] = mapped_column(Text)  # CandidateExplanation
     run: Mapped[ScreeningRun] = relationship(back_populates="scores")
     candidate: Mapped[Candidate] = relationship(back_populates="scores")
 
@@ -100,7 +101,7 @@ class RecruiterNote(Base):
 
 class CacheEntry(Base):
     __tablename__ = "cache_entries"
-    kind: Mapped[str] = mapped_column(String(30), primary_key=True)    # "extraction" | "embedding"
+    kind: Mapped[str] = mapped_column(String(30), primary_key=True)  # "extraction" | "embedding"
     key: Mapped[str] = mapped_column(String(200), primary_key=True)
     value: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
@@ -110,16 +111,18 @@ def make_engine(url: Optional[str] = None):
     url = url or DATABASE_URL
     kwargs: dict = {}
     if url.startswith("sqlite"):
-        kwargs["connect_args"] = {"check_same_thread": False}   # the API serves from several threads
+        kwargs["connect_args"] = {"check_same_thread": False}  # the API serves from several threads
         if url in ("sqlite://", "sqlite:///") or ":memory:" in url:
-            kwargs["poolclass"] = StaticPool                    # in-memory DB: share one connection
+            kwargs["poolclass"] = StaticPool  # in-memory DB: share one connection
     eng = create_engine(url, **kwargs)
     if eng.dialect.name == "sqlite":
+
         @event.listens_for(eng, "connect")
         def _set_sqlite_pragma(dbapi_connection, _connection_record):
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys=ON")
             cursor.close()
+
     return eng
 
 
@@ -129,8 +132,9 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 def run_migrations(url: Optional[str] = None) -> None:
     """Apply Alembic migrations up to head for the given database URL."""
-    from alembic import command
     from alembic.config import Config
+
+    from alembic import command
 
     cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(PROJECT_ROOT / "alembic"))

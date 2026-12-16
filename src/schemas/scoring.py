@@ -16,9 +16,7 @@ class FitTier(str, Enum):
 
 
 class EvidenceSnippet(BaseModel):
-    requirement: str = Field(
-        description="The requirement this quote relates to, e.g. 'Kubernetes'"
-    )
+    requirement: str = Field(description="The requirement this quote relates to, e.g. 'Kubernetes'")
     quote: str = Field(description="Verbatim text from the resume.")
     section: str = "experience"
     supports_requirement: bool = True
@@ -34,6 +32,7 @@ class MatchBreakdown(BaseModel):
     matched_skills: list[str] = Field(default_factory=list)
     missing_skills: list[str] = Field(default=list)
     knockout_flags: list[str] = Field(default_factory=list)
+
 
 class RankedCandidate(BaseModel):
     rank: int = Field(ge=1)

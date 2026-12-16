@@ -1,4 +1,5 @@
 """Canonical schemas for a job description and its scoring rules."""
+
 from enum import Enum
 from typing import Optional
 
@@ -19,13 +20,12 @@ class SeniorityLevel(str, Enum):
 
 class SkillRequirement(BaseModel):
     name: str = Field(description="Skill exactly as written in the job description.")
-    canonical_name: Optional[str] = Field(
-        default=None, description="Normalized name. Filled by code, not the LLM."
-    )
+    canonical_name: Optional[str] = Field(default=None, description="Normalized name. Filled by code, not the LLM.")
 
 
 class ScoringWeights(BaseModel):
     """w1..w5 must sum to 1.0 (same names as the roadmap / config.py)."""
+
     w1: float = Field(default=0.35, ge=0, le=1, description="skills")
     w2: float = Field(default=0.25, ge=0, le=1, description="semantic similarity")
     w3: float = Field(default=0.10, ge=0, le=1, description="lexical / keyword")

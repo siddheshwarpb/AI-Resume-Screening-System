@@ -1,21 +1,24 @@
 """Glue between ingestion, extraction, scoring and the UI. No Streamlit imports here,
 so every function in this file can be unit-tested."""
+
 import csv
 import hashlib
 import io
 import logging
 import re
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import date
-from typing import Callable, Optional
+from typing import Optional
 
 from src.config import get_settings
 from src.explainability.explainer import CandidateExplanation, explain_candidate
 from src.extraction.resume_extractor import EMAIL_RE, extract_resume
 from src.extraction.skill_taxonomy import get_taxonomy
 from src.extraction.structured_llm import embed_texts
-from src.ingestion.router import OcrFn, ingest_files as _router_ingest_files
+from src.ingestion.router import OcrFn
+from src.ingestion.router import ingest_files as _router_ingest_files
 from src.schemas.job import JobRequirements, ScoringWeights, SkillRequirement
 from src.schemas.resume import CandidateProfile, ContactInfo
 from src.schemas.scoring import MatchBreakdown, RankedCandidate
@@ -38,10 +41,10 @@ _ROUTER_STATUS_MAP = {
 @dataclass
 class IngestedFile:
     filename: str
-    status: str          # "success" | "duplicate" | "failed"
-    text: str = ""       # sanitized text (success only)
+    status: str  # "success" | "duplicate" | "failed"
+    text: str = ""  # sanitized text (success only)
     sha256: str = ""
-    reason: str = ""     # why it failed / which file it duplicates
+    reason: str = ""  # why it failed / which file it duplicates
 
     def __post_init__(self):
         if self.text and not self.sha256:
@@ -88,8 +91,7 @@ def redact_pii(text: str, contact: ContactInfo) -> str:
         if value:
             out = re.sub(re.escape(value), tag, out, flags=re.IGNORECASE)
     if contact.full_name and len(contact.full_name.strip()) >= 4:
-        out = re.sub(r"\b" + re.escape(contact.full_name.strip()) + r"\b", "[NAME]", out,
-                     flags=re.IGNORECASE)
+        out = re.sub(r"\b" + re.escape(contact.full_name.strip()) + r"\b", "[NAME]", out, flags=re.IGNORECASE)
     return out
 
 
@@ -105,8 +107,8 @@ def _blind_copy(profile: CandidateProfile, label: str) -> CandidateProfile:
 class ProcessedResume:
     filename: str
     sha256: str
-    profile: CandidateProfile   # still holds real contact info; never passed to scoring
-    safe_text: str              # PII-redacted text: what scoring and evidence use
+    profile: CandidateProfile  # still holds real contact info; never passed to scoring
+    safe_text: str  # PII-redacted text: what scoring and evidence use
 
 
 def process_resume(f: IngestedFile, today: Optional[date] = None) -> ProcessedResume:
@@ -114,8 +116,9 @@ def process_resume(f: IngestedFile, today: Optional[date] = None) -> ProcessedRe
     return ProcessedResume(f.filename, f.sha256, profile, redact_pii(f.text, profile.contact))
 
 
-def extract_all(files: list[IngestedFile], cache: dict[str, ProcessedResume],
-                on_progress: Callable[[int, int, str], None]) -> list[tuple[str, str]]:
+def extract_all(
+    files: list[IngestedFile], cache: dict[str, ProcessedResume], on_progress: Callable[[int, int, str], None]
+) -> list[tuple[str, str]]:
     """Extract profiles in parallel. Results go into `cache` (keyed by file hash, so re-screening
     the same files never calls Gemini again). Returns [(filename, reason)] for failures."""
     todo = [f for f in files if f.sha256 not in cache]
@@ -140,16 +143,21 @@ def extract_all(files: list[IngestedFile], cache: dict[str, ProcessedResume],
 class ScreeningResult:
     job: JobRequirements
     ranked: list[RankedCandidate]
-    explanations: dict[str, CandidateExplanation]   # keyed by anonymous label
-    identities: dict[str, ContactInfo]              # label -> real contact (display only)
-    filenames: dict[str, str]                       # label -> original filename
+    explanations: dict[str, CandidateExplanation]  # keyed by anonymous label
+    identities: dict[str, ContactInfo]  # label -> real contact (display only)
+    filenames: dict[str, str]  # label -> original filename
 
 
-def screen(job: JobRequirements, jd_text: str, processed: list[ProcessedResume],
-           embed_fn=embed_texts, today: Optional[date] = None,
-           labels: Optional[dict[str, str]] = None) -> ScreeningResult:
+def screen(
+    job: JobRequirements,
+    jd_text: str,
+    processed: list[ProcessedResume],
+    embed_fn=embed_texts,
+    today: Optional[date] = None,
+    labels: Optional[dict[str, str]] = None,
+) -> ScreeningResult:
     effective_today = today or date.today()
-    ordered = sorted(processed, key=lambda p: p.filename)   # stable labels between runs
+    ordered = sorted(processed, key=lambda p: p.filename)  # stable labels between runs
     inputs: list[CandidateInput] = []
     identities: dict[str, ContactInfo] = {}
     filenames: dict[str, str] = {}
@@ -162,8 +170,9 @@ def screen(job: JobRequirements, jd_text: str, processed: list[ProcessedResume],
     ranked = score_batch(job, jd_text, inputs, embed_fn=embed_fn, today=effective_today)
     text_by_label = {c.label: c.resume_text for c in inputs}
     explanations = {
-        r.candidate_label: explain_candidate(job, r.profile, text_by_label[r.candidate_label],
-                                             r.breakdown, effective_today)
+        r.candidate_label: explain_candidate(
+            job, r.profile, text_by_label[r.candidate_label], r.breakdown, effective_today
+        )
         for r in ranked
     }
     return ScreeningResult(job, ranked, explanations, identities, filenames)
@@ -178,6 +187,7 @@ def display_name(result: ScreeningResult, label: str, blind: bool) -> str:
 # ================================================================ 5. job-setup helpers
 def parse_skill_lines(must_text: str, nice_text: str) -> tuple[list[SkillRequirement], list[SkillRequirement]]:
     """Text boxes (one skill per line) -> normalized, de-duplicated requirement lists."""
+
     def normalize(text: str) -> list[SkillRequirement]:
         reqs = [SkillRequirement(name=ln.strip()) for ln in text.splitlines() if ln.strip()]
         get_taxonomy().apply_to(reqs)
@@ -256,8 +266,9 @@ def rows_to_csv(rows: list[dict]) -> str:
     return buf.getvalue()
 
 
-def hiring_summary_md(result: ScreeningResult, statuses: dict[str, str], blind: bool,
-                      only_status: str = "Shortlisted") -> str:
+def hiring_summary_md(
+    result: ScreeningResult, statuses: dict[str, str], blind: bool, only_status: str = "Shortlisted"
+) -> str:
     lines = [f"# Hiring summary: {result.job.role_title}", ""]
     if blind:
         lines += ["_Blind Screening Mode: names and contact details are hidden._", ""]

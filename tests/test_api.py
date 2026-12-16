@@ -9,7 +9,7 @@ from src.service import Services
 from tests.test_scoring import job, profile, work
 
 JD = "Backend engineer needing Python and three years of experience."
-PEOPLE = {   # filename -> (name, email, skills, has relevant experience)
+PEOPLE = {  # filename -> (name, email, skills, has relevant experience)
     "asha.txt": ("Asha Patel", "asha@x.com", ["Python", "FastAPI"], True),
     "bob.txt": ("Bob Roy", "bob@x.com", ["Excel"], False),
 }
@@ -20,17 +20,16 @@ def make_services(calls: dict) -> Services:
         out = []
         for name, data in files:
             text = data.decode("utf-8")
-            out.append(IngestedFile(name, "failed", reason="corrupt file") if text == "BAD"
-                       else IngestedFile(name, "success", text=text))
+            out.append(
+                IngestedFile(name, "failed", reason="corrupt file")
+                if text == "BAD"
+                else IngestedFile(name, "success", text=text)
+            )
         return out
 
     def extract(f: IngestedFile) -> ProcessedResume:
         name, email, skills, experienced = PEOPLE[f.filename]
-        exp = (
-            [work("Dev", "2018-01", "2023-12", skills=["Python"], desc="Built APIs in Python")]
-            if experienced
-            else []
-        )
+        exp = [work("Dev", "2018-01", "2023-12", skills=["Python"], desc="Built APIs in Python")] if experienced else []
         p = profile(skills, experience=exp)
         p.contact = ContactInfo(full_name=name, email=email)
         return ProcessedResume(f.filename, f.sha256, p, redact_pii(f.text, p.contact))
@@ -39,8 +38,13 @@ def make_services(calls: dict) -> Services:
         calls["embed"] += 1
         return [[1.0, 0.0] for _ in texts]
 
-    return Services(parse_jd=lambda _t: job(must=["Python"], min_years_experience=3.0),
-                    ingest=ingest, extract=extract, embed=embed, embedding_model="fake")
+    return Services(
+        parse_jd=lambda _t: job(must=["Python"], min_years_experience=3.0),
+        ingest=ingest,
+        extract=extract,
+        embed=embed,
+        embedding_model="fake",
+    )
 
 
 def files():
@@ -59,7 +63,7 @@ def client(db, monkeypatch):
     services = make_services(calls)
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_services] = lambda: services
-    yield TestClient(app), calls     # no `with`: the startup hook (which would create a real DB file) is skipped
+    yield TestClient(app), calls  # no `with`: the startup hook (which would create a real DB file) is skipped
     app.dependency_overrides.clear()
 
 
@@ -79,7 +83,7 @@ def test_end_to_end_flow(client):
     assert (body["files_found"], body["added"], body["duplicates"]) == (4, 2, 1)
     assert body["failed"] == [{"filename": "bad.txt", "reason": "corrupt file"}]
 
-    again = c.post(f"/jobs/{jid}/resumes", files=files()).json()     # same files again
+    again = c.post(f"/jobs/{jid}/resumes", files=files()).json()  # same files again
     assert again["added"] == 0 and again["duplicates"] == 3
 
     run = c.post(f"/jobs/{jid}/screen", json={})
@@ -88,7 +92,7 @@ def test_end_to_end_flow(client):
     top, second = data["rankings"]
     assert (top["label"], second["label"]) == ("Candidate #A101", "Candidate #A102")
     assert top["rank"] == 1 and top["fit_tier"] == "Strong Match"
-    assert top["contact"] is None and top["filename"] is None          # blind by default
+    assert top["contact"] is None and top["filename"] is None  # blind by default
     assert "Asha" not in run.text and "asha@x.com" not in run.text
 
     shown = c.get(f"/jobs/{jid}/rankings?blind=false").json()["rankings"][0]
@@ -116,8 +120,8 @@ def test_error_responses(client):
     assert c.post("/jobs", json={"jd_text": "too short"}).status_code == 422
 
     jid = new_job(c)
-    assert c.post(f"/jobs/{jid}/screen", json={}).status_code == 409     # no resumes yet
-    assert c.get(f"/jobs/{jid}/rankings").status_code == 404             # never screened
+    assert c.post(f"/jobs/{jid}/screen", json={}).status_code == 409  # no resumes yet
+    assert c.get(f"/jobs/{jid}/rankings").status_code == 404  # never screened
     assert c.post(f"/jobs/{jid}/screen", json={"weights": {"w1": 0.9}}).status_code == 422
 
 
@@ -126,8 +130,8 @@ def test_api_key_is_enforced_when_configured(client, monkeypatch):
     monkeypatch.setenv("API_KEY", "secret")
     assert c.get("/jobs/1/rankings").status_code == 401
     assert c.get("/jobs/1/rankings", headers={"X-API-Key": "wrong"}).status_code == 401
-    assert c.get("/jobs/1/rankings", headers={"X-API-Key": "secret"}).status_code == 404   # passed auth
-    assert c.get("/health").status_code == 200                                              # always open
+    assert c.get("/jobs/1/rankings", headers={"X-API-Key": "secret"}).status_code == 404  # passed auth
+    assert c.get("/health").status_code == 200  # always open
 
 
 def test_health(client):

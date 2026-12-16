@@ -1,4 +1,5 @@
 """Regression tests for skill corroboration and keyword-stuffer defense."""
+
 from src.scoring.skill_matcher import CREDIT_EXACT, CREDIT_UNVERIFIED, match_skills
 from tests.test_scoring import job, profile, work
 

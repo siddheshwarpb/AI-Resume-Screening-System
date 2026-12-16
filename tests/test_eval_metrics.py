@@ -18,8 +18,8 @@ def test_ndcg_k_larger_than_list():
 
 
 def test_precision_at_k():
-    assert metrics.precision_at_k([3, 0, 2, 1], 2) == 0.5     # top 2 = [3, 0]
-    assert metrics.precision_at_k([3, 0, 2, 1], 4) == 0.5     # relevant = 3 and 2
+    assert metrics.precision_at_k([3, 0, 2, 1], 2) == 0.5  # top 2 = [3, 0]
+    assert metrics.precision_at_k([3, 0, 2, 1], 4) == 0.5  # relevant = 3 and 2
     assert metrics.precision_at_k([], 3) is None
 
 
@@ -31,8 +31,8 @@ def test_spearman_perfect_reversed_and_ties():
 
 
 def test_spearman_undefined_cases():
-    assert metrics.spearman([1, 1, 1], [1, 2, 3]) is None      # constant scores
-    assert metrics.spearman([1, 2], [1]) is None               # length mismatch
+    assert metrics.spearman([1, 1, 1], [1, 2, 3]) is None  # constant scores
+    assert metrics.spearman([1, 2], [1]) is None  # length mismatch
 
 
 def test_mean_absolute_error():

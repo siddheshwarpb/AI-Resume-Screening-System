@@ -1,4 +1,5 @@
 """Resume extraction. Part A: deterministic pass (regex + date math)."""
+
 import re
 from datetime import date
 from typing import Optional
@@ -23,9 +24,7 @@ EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 _PHONE_CANDIDATE = re.compile(r"(?<![\w.])(?:\+|\()?\d[\d ().\-]{8,17}\d(?!\w)")
 
 _URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>\[\]()]+", re.I)
-_SOCIAL_RE = re.compile(
-    r"\b(?:linkedin\.com/(?:in|pub)|github\.com|gitlab\.com)/[A-Za-z0-9_\-./%]+", re.I
-)
+_SOCIAL_RE = re.compile(r"\b(?:linkedin\.com/(?:in|pub)|github\.com|gitlab\.com)/[A-Za-z0-9_\-./%]+", re.I)
 
 
 def _find_phone(text: str) -> Optional[str]:
@@ -70,8 +69,20 @@ def extract_contact(text: str) -> ContactInfo:
 
 
 # ---------------------------------------------------------------- date parsing
-_MONTH_FULL = ["january", "february", "march", "april", "may", "june", "july",
-               "august", "september", "october", "november", "december"]
+_MONTH_FULL = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+]
 _MONTHS: dict[str, int] = {}
 for _i, _name in enumerate(_MONTH_FULL, start=1):
     _MONTHS[_name] = _i
@@ -87,8 +98,7 @@ def _safe_date(year: int, month: int) -> Optional[date]:
     return None
 
 
-def parse_month(value: Optional[str], is_end: bool = False,
-                today: Optional[date] = None) -> Optional[date]:
+def parse_month(value: Optional[str], is_end: bool = False, today: Optional[date] = None) -> Optional[date]:
     """Parse a resume date into the first day of its month. Returns None if unsure.
 
     Accepted: '2021-03', '2021/03', '03/2021', 'Mar 2021', 'March 2021',
@@ -119,8 +129,7 @@ def _month_index(d: date) -> int:
     return d.year * 12 + (d.month - 1)
 
 
-def compute_total_experience_years(items: list[ExperienceItem],
-                                   today: Optional[date] = None) -> float:
+def compute_total_experience_years(items: list[ExperienceItem], today: Optional[date] = None) -> float:
     """Total years of work experience with overlapping jobs counted ONCE.
 
     Month-counting convention:
@@ -158,9 +167,9 @@ def compute_total_experience_years(items: list[ExperienceItem],
     total_months = 0
     cur_s, cur_e = spans[0]
     for s, e in spans[1:]:
-        if s <= cur_e:                       # overlaps the current block -> extend it
+        if s <= cur_e:  # overlaps the current block -> extend it
             cur_e = max(cur_e, e)
-        else:                                # gap -> close the block, start a new one
+        else:  # gap -> close the block, start a new one
             total_months += cur_e - cur_s + 1
             cur_s, cur_e = s, e
     total_months += cur_e - cur_s + 1
@@ -168,17 +177,16 @@ def compute_total_experience_years(items: list[ExperienceItem],
 
 
 # ---------------------------------------------------------------- combine
-def apply_deterministic_pass(profile: CandidateProfile, raw_text: str,
-                             today: Optional[date] = None) -> CandidateProfile:
+def apply_deterministic_pass(
+    profile: CandidateProfile, raw_text: str, today: Optional[date] = None
+) -> CandidateProfile:
     """Overwrite checkable fields on an LLM-produced profile with code-derived values."""
     result = profile.model_copy(deep=True)
     found = extract_contact(raw_text)
     contact = result.contact
 
     # Grounding check: an LLM email is kept only if it is valid AND appears in the text.
-    if contact.email and not (
-        EMAIL_RE.fullmatch(contact.email) and contact.email.lower() in raw_text.lower()
-    ):
+    if contact.email and not (EMAIL_RE.fullmatch(contact.email) and contact.email.lower() in raw_text.lower()):
         contact.email = None
 
     if found.email:

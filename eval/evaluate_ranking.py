@@ -5,6 +5,7 @@ NDCG@K, Precision@K, Spearman, experience error, latency and billable-call count
 
     python -m eval.evaluate_ranking
 """
+
 import argparse
 import dataclasses
 import hashlib
@@ -20,18 +21,18 @@ from sqlalchemy.orm import sessionmaker
 from eval import metrics
 from src.pipeline import IngestedFile, ProcessedResume, screen
 from src.schemas.job import JobRequirements, ScoringWeights
-from src.service import Services, _pack, _unpack   # same cache format as the API
-from src.storage.cache import (PARSER_VERSION, cache_get, cache_set, cached_embedder,
-                               extraction_key)
+from src.service import Services, _pack, _unpack  # same cache format as the API
+from src.storage.cache import PARSER_VERSION, cache_get, cache_set, cached_embedder, extraction_key
 from src.storage.database import Base, make_engine
 from src.utils.logging_config import setup_logging
 
-EVAL_TODAY = date(2026, 6, 1)   # fixed on purpose: "Present" must mean the same date every run
+EVAL_TODAY = date(2026, 6, 1)  # fixed on purpose: "Present" must mean the same date every run
 
 
 @dataclasses.dataclass
 class Counters:
     """Counts only cache MISSES, i.e. calls that would be billed."""
+
     jd_parses: int = 0
     extractions: int = 0
     embed_calls: int = 0
@@ -59,16 +60,15 @@ def instrument(svc: Services, c: Counters) -> Services:
 class BenchJob:
     name: str
     jd_text: str
-    resumes: dict[str, str]        # filename -> text
-    relevance: dict[str, int]      # filename -> 0..3
-    years: dict[str, float]        # filename -> true total years (optional)
+    resumes: dict[str, str]  # filename -> text
+    relevance: dict[str, int]  # filename -> 0..3
+    years: dict[str, float]  # filename -> true total years (optional)
 
 
 def load_job(job_dir: Path) -> BenchJob:
     jd = (job_dir / "jd.txt").read_text(encoding="utf-8")
     meta = json.loads((job_dir / "labels.json").read_text(encoding="utf-8"))["resumes"]
-    resumes = {p.name: p.read_text(encoding="utf-8")
-               for p in sorted((job_dir / "resumes").glob("*.txt"))}
+    resumes = {p.name: p.read_text(encoding="utf-8") for p in sorted((job_dir / "resumes").glob("*.txt"))}
     problems = []
     unlabeled = [n for n in resumes if meta.get(n, {}).get("relevance") is None]
     if unlabeled:
@@ -84,26 +84,36 @@ def load_job(job_dir: Path) -> BenchJob:
     if problems:
         raise ValueError(f"{job_dir.name}: " + "; ".join(problems))
     return BenchJob(
-        name=job_dir.name, jd_text=jd, resumes=resumes,
+        name=job_dir.name,
+        jd_text=jd,
+        resumes=resumes,
         relevance={n: meta[n]["relevance"] for n in resumes},
-        years={n: m["years"] for n, m in meta.items() if m.get("years") is not None})
+        years={n: m["years"] for n, m in meta.items() if m.get("years") is not None},
+    )
 
 
 def make_ingested(filename: str, text: str) -> IngestedFile:
-    data = {"filename": filename, "status": "success", "reason": "", "text": text,
-            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()}
+    data = {
+        "filename": filename,
+        "status": "success",
+        "reason": "",
+        "text": text,
+        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+    }
     accepted = {f.name for f in dataclasses.fields(IngestedFile) if f.init}
     return IngestedFile(**{k: v for k, v in data.items() if k in accepted})
 
 
 def numeric_signals(breakdown) -> dict[str, float]:
     """Every top-level numeric field of the breakdown (the sub-scores)."""
-    return {k: float(v) for k, v in breakdown.model_dump().items()
-            if isinstance(v, (int, float)) and not isinstance(v, bool)}
+    return {
+        k: float(v)
+        for k, v in breakdown.model_dump().items()
+        if isinstance(v, (int, float)) and not isinstance(v, bool)
+    }
 
 
-def evaluate_job(job: BenchJob, svc: Services, db, today: date,
-                 weights: ScoringWeights | None = None) -> dict:
+def evaluate_job(job: BenchJob, svc: Services, db, today: date, weights: ScoringWeights | None = None) -> dict:
     key = f"{hashlib.sha256(job.jd_text.encode()).hexdigest()}:{PARSER_VERSION}"
     raw = cache_get(db, "jd", key)
     if raw:
@@ -127,7 +137,7 @@ def evaluate_job(job: BenchJob, svc: Services, db, today: date,
         processed.append(pr)
     extract_s = time.perf_counter() - t0
 
-    labels = {pr.sha256: pr.filename for pr in processed}    # candidate_label == filename
+    labels = {pr.sha256: pr.filename for pr in processed}  # candidate_label == filename
     embed = cached_embedder(db, svc.embed, svc.embedding_model)
 
     t0 = time.perf_counter()
@@ -135,7 +145,7 @@ def evaluate_job(job: BenchJob, svc: Services, db, today: date,
     cold_s = time.perf_counter() - t0
     t0 = time.perf_counter()
     screen(reqs, job.jd_text, processed, embed_fn=embed, today=today, labels=labels)
-    warm_s = time.perf_counter() - t0                        # everything cached now
+    warm_s = time.perf_counter() - t0  # everything cached now
 
     ranked = sorted(result.ranked, key=lambda r: r.rank)
     rel = [job.relevance[r.candidate_label] for r in ranked]
@@ -148,18 +158,31 @@ def evaluate_job(job: BenchJob, svc: Services, db, today: date,
             exp_pairs.append((float(predicted), job.years[r.source_filename]))
             exp_detail.append((r.source_filename, float(predicted), job.years[r.source_filename]))
 
-    signals = [{"label": job.relevance[r.candidate_label], **numeric_signals(r.breakdown)}
-               for r in ranked]
+    signals = [{"label": job.relevance[r.candidate_label], **numeric_signals(r.breakdown)} for r in ranked]
     return {
         "name": job.name,
-        "metrics": {"ndcg@5": metrics.ndcg_at_k(rel, 5), "ndcg@10": metrics.ndcg_at_k(rel, 10),
-                    "p@3": metrics.precision_at_k(rel, 3), "p@5": metrics.precision_at_k(rel, 5),
-                    "spearman": metrics.spearman(scores, rel)},
-        "exp_pairs": exp_pairs, "exp_detail": exp_detail,
-        "extract_s": extract_s, "cold_score_s": cold_s, "warm_score_s": warm_s,
-        "ranking": [{"rank": r.rank, "file": r.candidate_label, "score": r.total_score,
-                     "tier": r.fit_tier.value, "human": job.relevance[r.candidate_label]}
-                    for r in ranked],
+        "metrics": {
+            "ndcg@5": metrics.ndcg_at_k(rel, 5),
+            "ndcg@10": metrics.ndcg_at_k(rel, 10),
+            "p@3": metrics.precision_at_k(rel, 3),
+            "p@5": metrics.precision_at_k(rel, 5),
+            "spearman": metrics.spearman(scores, rel),
+        },
+        "exp_pairs": exp_pairs,
+        "exp_detail": exp_detail,
+        "extract_s": extract_s,
+        "cold_score_s": cold_s,
+        "warm_score_s": warm_s,
+        "ranking": [
+            {
+                "rank": r.rank,
+                "file": r.candidate_label,
+                "score": r.total_score,
+                "tier": r.fit_tier.value,
+                "human": job.relevance[r.candidate_label],
+            }
+            for r in ranked
+        ],
         "signals": signals,
     }
 
@@ -260,8 +283,10 @@ def main() -> int:
     print(f"  extraction phase : {sum(r['extract_s'] for r in reports):.2f}s")
     print(f"  scoring, cold    : {sum(r['cold_score_s'] for r in reports):.2f}s")
     print(f"  scoring, warm    : {sum(r['warm_score_s'] for r in reports):.2f}s  (all cached)")
-    print(f"  JD parses {counters.jd_parses} | resume extractions {counters.extractions} | "
-          f"embedding calls {counters.embed_calls} ({counters.embedded_texts} texts)")
+    print(
+        f"  JD parses {counters.jd_parses} | resume extractions {counters.extractions} | "
+        f"embedding calls {counters.embed_calls} ({counters.embedded_texts} texts)"
+    )
 
     if args.out:
         payload = {

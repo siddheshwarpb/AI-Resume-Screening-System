@@ -14,6 +14,8 @@ files = [(p.name, p.read_bytes()) for p in sorted(Path("samples").iterdir()) if 
 results = ingest_files(files, settings, ocr_fn=make_gemini_ocr(llm))
 
 for r in results:
-    print(f"{r.status:<10} {r.filename:<34} {r.doc_type:<5} chars={len(r.text):<5} "
-          f"ocr={r.ocr_pages} flags={r.injection_flags} {r.reason}")
+    print(
+        f"{r.status:<10} {r.filename:<34} {r.doc_type:<5} chars={len(r.text):<5} "
+        f"ocr={r.ocr_pages} flags={r.injection_flags} {r.reason}"
+    )
 print(llm.usage)

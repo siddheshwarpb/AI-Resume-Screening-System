@@ -4,7 +4,7 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from src.storage.database import Base, DATABASE_URL
+from src.storage.database import DATABASE_URL, Base
 
 config = context.config
 
@@ -19,6 +19,7 @@ def _resolve_url() -> str:
     if configured:
         return configured
     return os.getenv("DATABASE_URL") or DATABASE_URL
+
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -66,9 +67,7 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
+        context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()

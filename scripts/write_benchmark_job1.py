@@ -1,4 +1,5 @@
 """Writes benchmark job 1 (synthetic, anonymized). Names/emails are fake."""
+
 import json
 from pathlib import Path
 
@@ -18,7 +19,8 @@ Responsibilities: design and scale REST APIs, optimize database queries, own ser
 
 # filename -> (text, true total years of experience: months between dates / 12, "Present" = Jun 2026)
 RESUMES = {
-"r01.txt": ("""Alex Morgan
+    "r01.txt": (
+        """Alex Morgan
 alex.morgan@example.com | +1 555 010 0101
 
 SUMMARY
@@ -35,8 +37,11 @@ Backend Engineer, ShopNet (Jul 2017 - Dec 2019)
 
 EDUCATION
 B.Tech Computer Science, 2017
-""", 8.83),
-"r02.txt": ("""Priya Nair
+""",
+        8.83,
+    ),
+    "r02.txt": (
+        """Priya Nair
 priya.nair@example.com
 
 EXPERIENCE
@@ -49,8 +54,11 @@ Software Developer, Infobyte (Sep 2020 - Dec 2021)
 
 EDUCATION
 B.E. Information Technology, 2020
-""", 5.67),
-"r03.txt": ("""Sam Okafor
+""",
+        5.67,
+    ),
+    "r03.txt": (
+        """Sam Okafor
 sam.okafor@example.com
 
 EXPERIENCE
@@ -63,8 +71,11 @@ Python, FastAPI, PostgreSQL, Docker, AWS, Redis, Git
 
 EDUCATION
 B.Sc. Computer Science, 2023
-""", 2.92),
-"r04.txt": ("""Daniel Weber
+""",
+        2.92,
+    ),
+    "r04.txt": (
+        """Daniel Weber
 daniel.weber@example.com
 
 EXPERIENCE
@@ -76,8 +87,11 @@ Software Engineer, Orbit Systems (Aug 2018 - Mar 2024)
 
 EDUCATION
 M.S. Computer Science, 2018
-""", 7.75),
-"r05.txt": ("""Jordan Lee
+""",
+        7.75,
+    ),
+    "r05.txt": (
+        """Jordan Lee
 jordan.lee@example.com
 
 SKILLS (all expert level)
@@ -92,8 +106,11 @@ Frontend Intern, PixelHub (Jun 2025 - Dec 2025)
 
 EDUCATION
 Diploma in Web Design, 2025
-""", 1.0),
-"r06.txt": ("""Maya Iyer
+""",
+        1.0,
+    ),
+    "r06.txt": (
+        """Maya Iyer
 maya.iyer@example.com
 
 EXPERIENCE
@@ -105,8 +122,11 @@ Data Analyst, RetailMetrics (Feb 2020 - Dec 2024)
 
 EDUCATION
 B.Sc. Statistics, 2019
-""", 6.25),
-"r07.txt": ("""Chen Wei
+""",
+        6.25,
+    ),
+    "r07.txt": (
+        """Chen Wei
 chen.wei@example.com
 
 EXPERIENCE
@@ -121,8 +141,11 @@ Software Engineer, Datalane (Jun 2012 - Apr 2014)
 
 EDUCATION
 M.Tech Computer Science, 2012
-""", 13.83),
-"r08.txt": ("""Ravi Menon
+""",
+        13.83,
+    ),
+    "r08.txt": (
+        """Ravi Menon
 ravi.menon@example.com
 
 EXPERIENCE
@@ -135,8 +158,11 @@ Associate Engineer, DataForge (Jun 2020 - Aug 2021)
 
 EDUCATION
 Bachelor of Engineering, Computer Science, 2020
-""", 5.92),
-"r09.txt": ("""Lena Fischer
+""",
+        5.92,
+    ),
+    "r09.txt": (
+        """Lena Fischer
 lena.fischer@example.com
 
 EXPERIENCE
@@ -148,8 +174,11 @@ Web Developer, Pixelcraft (Sep 2018 - Sep 2020)
 
 EDUCATION
 B.A. Interaction Design, 2018
-""", 7.67),
-"r10.txt": ("""Tom Nguyen
+""",
+        7.67,
+    ),
+    "r10.txt": (
+        """Tom Nguyen
 tom.nguyen@example.com
 
 EXPERIENCE
@@ -162,14 +191,18 @@ PHP, Laravel, MySQL, jQuery
 
 EDUCATION
 Bachelor of Commerce, 2023
-""", 2.08),
+""",
+        2.08,
+    ),
 }
 
 (JOB / "jd.txt").write_text(JD, encoding="utf-8")
 for name, (text, _years) in RESUMES.items():
     (JOB / "resumes" / name).write_text(text, encoding="utf-8")
 
-labels = {"rubric": "3=fast-track, 2=interview, 1=probably pass, 0=no fit",
-          "resumes": {n: {"relevance": None, "years": y} for n, (_t, y) in RESUMES.items()}}
+labels = {
+    "rubric": "3=fast-track, 2=interview, 1=probably pass, 0=no fit",
+    "resumes": {n: {"relevance": None, "years": y} for n, (_t, y) in RESUMES.items()},
+}
 (JOB / "labels.json").write_text(json.dumps(labels, indent=2), encoding="utf-8")
 print("Wrote", JOB)

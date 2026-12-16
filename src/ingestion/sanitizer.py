@@ -1,4 +1,5 @@
 """Text cleanup, prompt-injection stripping, and reversible PII redaction."""
+
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -9,7 +10,7 @@ _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
 def normalize_text(text: str) -> str:
-    text = unicodedata.normalize("NFKC", text)   # e.g. ligature "ﬁ" -> "fi"
+    text = unicodedata.normalize("NFKC", text)  # e.g. ligature "ﬁ" -> "fi"
     text = _INVISIBLE.sub("", text)
     text = _CONTROL.sub("", text)
     text = text.replace("\r\n", "\n").replace("\r", "\n")
@@ -115,6 +116,7 @@ def redact_pii(text: str, names: tuple[str, ...] = ()) -> RedactionResult:
             placeholder = f"[{kind}_{counters[kind]}]"
             mapping[placeholder] = original
             return placeholder
+
         return _sub
 
     all_names = list(names)
@@ -125,9 +127,7 @@ def redact_pii(text: str, names: tuple[str, ...] = ()) -> RedactionResult:
     text = _EMAIL.sub(replacer("EMAIL"), text)
     text = _URL.sub(replacer("URL"), text)
     # A phone number has 10-13 digits; date ranges like "2019 - 2021" have 8.
-    text = _PHONE_CANDIDATE.sub(
-        replacer("PHONE", lambda s: 10 <= sum(c.isdigit() for c in s) <= 13), text
-    )
+    text = _PHONE_CANDIDATE.sub(replacer("PHONE", lambda s: 10 <= sum(c.isdigit() for c in s) <= 13), text)
     text = _ADDRESS.sub(replacer("ADDRESS"), text)
     text = _AGE_PROXY.sub(replacer("AGE_INFO"), text)
     for name in all_names:

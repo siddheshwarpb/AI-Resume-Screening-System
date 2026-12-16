@@ -1,4 +1,5 @@
 """Unit tests for deterministic experience date math and scoring-time evaluation."""
+
 from datetime import date
 
 from src.extraction.resume_extractor import compute_total_experience_years

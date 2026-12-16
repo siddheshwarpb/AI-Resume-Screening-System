@@ -14,37 +14,49 @@ TODAY = date(2024, 6, 15)
 
 
 def exp(start, end, skills=()):
-    return LLMExperience(job_title="Dev", company="Acme", start_date=start, end_date=end,
-                         is_current=False, description="", skills_used=list(skills))
+    return LLMExperience(
+        job_title="Dev",
+        company="Acme",
+        start_date=start,
+        end_date=end,
+        is_current=False,
+        description="",
+        skills_used=list(skills),
+    )
 
 
 def resume(**over):
-    base = dict(full_name="Asha Patel", location=None, summary=None,
-                experience=[], education=[], skills=[], certifications=[])
+    base = dict(
+        full_name="Asha Patel", location=None, summary=None, experience=[], education=[], skills=[], certifications=[]
+    )
     base.update(over)
     return LLMResume(**base)
 
 
 def test_resume_skills_merged_and_deduplicated():
-    profile = llm_to_profile(resume(
-        skills=["Python", "K8s"],
-        experience=[exp("2020-01", "2021-01", skills=["python", "Docker"])],
-    ))
+    profile = llm_to_profile(
+        resume(
+            skills=["Python", "K8s"],
+            experience=[exp("2020-01", "2021-01", skills=["python", "Docker"])],
+        )
+    )
     assert [s.name for s in profile.skills] == ["Python", "K8s", "Docker"]
 
 
 def test_deterministic_pass_overrides_llm_values():
-    profile = llm_to_profile(resume(
-        skills=["K8s"],
-        experience=[exp("2018-01", "2020-12"), exp("2020-01", "2021-12")],
-    ))
-    profile.contact.email = "fake@nowhere.com"      # hallucinated: not in the text
-    profile.total_experience_years = 99.0           # LLM-style guess
+    profile = llm_to_profile(
+        resume(
+            skills=["K8s"],
+            experience=[exp("2018-01", "2020-12"), exp("2020-01", "2021-12")],
+        )
+    )
+    profile.contact.email = "fake@nowhere.com"  # hallucinated: not in the text
+    profile.total_experience_years = 99.0  # LLM-style guess
 
     out = apply_deterministic_pass(profile, "Contact: real@example.com", today=TODAY)
 
     assert out.contact.email == "real@example.com"
-    assert out.total_experience_years == 4.0        # overlap counted once
+    assert out.total_experience_years == 4.0  # overlap counted once
     assert out.skills[0].canonical_name == "Kubernetes"
 
 
@@ -56,18 +68,27 @@ def test_hallucinated_email_is_dropped_when_text_has_none():
 
 
 def jd(**over):
-    base = dict(role_title="Backend Engineer", seniority_level=SeniorityLevel.SENIOR,
-                must_have_skills=[], nice_to_have_skills=[], min_years_experience=None,
-                required_education=None, key_responsibilities=[], domain_keywords=[])
+    base = dict(
+        role_title="Backend Engineer",
+        seniority_level=SeniorityLevel.SENIOR,
+        must_have_skills=[],
+        nice_to_have_skills=[],
+        min_years_experience=None,
+        required_education=None,
+        key_responsibilities=[],
+        domain_keywords=[],
+    )
     base.update(over)
     return LLMJobDescription(**base)
 
 
 def test_jd_skills_normalized_and_deduplicated():
-    job = build_job_requirements(jd(
-        must_have_skills=["Python", "k8s", "Kubernetes"],
-        nice_to_have_skills=["python", "Redis"],
-    ))
+    job = build_job_requirements(
+        jd(
+            must_have_skills=["Python", "k8s", "Kubernetes"],
+            nice_to_have_skills=["python", "Redis"],
+        )
+    )
     assert [s.canonical_name for s in job.must_have_skills] == ["Python", "Kubernetes"]
     assert [s.canonical_name for s in job.nice_to_have_skills] == ["Redis"]
 
@@ -86,5 +107,4 @@ def test_jd_absurd_years_discarded():
 def test_jd_education_and_defaults_preserved():
     job = build_job_requirements(jd(required_education=DegreeLevel.BACHELORS))
     assert job.required_education == DegreeLevel.BACHELORS
-    assert abs(job.weights.w1 + job.weights.w2 + job.weights.w3
-               + job.weights.w4 + job.weights.w5 - 1.0) < 1e-6
+    assert abs(job.weights.w1 + job.weights.w2 + job.weights.w3 + job.weights.w4 + job.weights.w5 - 1.0) < 1e-6

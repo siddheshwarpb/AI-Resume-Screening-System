@@ -1,8 +1,8 @@
 """PDF text extraction with column-aware ordering and per-page OCR fallback."""
 
-from dataclasses import dataclass, field
 import logging
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import dataclass, field
 
 import pymupdf as fitz  # PyMuPDF
 
@@ -83,9 +83,7 @@ def parse_pdf(data: bytes, ocr_fn: OcrFn | None = None) -> ParsedPDF:
                     logger.warning("ocr_page_failed", extra={"page": index})
             pages.append(text)
 
-        return ParsedPDF(
-            text="\n\n".join(pages), page_count=doc.page_count, ocr_pages=ocr_pages
-        )
+        return ParsedPDF(text="\n\n".join(pages), page_count=doc.page_count, ocr_pages=ocr_pages)
 
 
 def make_gemini_ocr(llm) -> OcrFn:

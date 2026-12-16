@@ -1,6 +1,7 @@
 import hmac
 import os
-from typing import Generator, Optional
+from collections.abc import Generator
+from typing import Optional
 
 from fastapi import Header, HTTPException, status
 from sqlalchemy.orm import Session

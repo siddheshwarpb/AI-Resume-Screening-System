@@ -1,4 +1,5 @@
 """The one place Phase 3 talks to Gemini for schema-bound (structured) output."""
+
 import logging
 from functools import lru_cache
 from typing import TypeVar
@@ -26,6 +27,7 @@ def _setting(name: str):
         value = value.get_secret_value()
     return value
 
+
 @lru_cache(maxsize=1)
 def _client() -> genai.Client:
     return genai.Client(api_key=_setting("GOOGLE_API_KEY"))
@@ -48,9 +50,9 @@ def _call(prompt: str, system_instruction: str, schema: type[BaseModel], model: 
         contents=prompt,
         config=types.GenerateContentConfig(
             system_instruction=system_instruction,
-            temperature=0.0,                      # deterministic: same input, same output
+            temperature=0.0,  # deterministic: same input, same output
             response_mime_type="application/json",
-            response_schema=schema,               # Gemini must reply in this shape
+            response_schema=schema,  # Gemini must reply in this shape
         ),
     )
 
@@ -63,7 +65,9 @@ def generate_structured(prompt: str, schema: type[T], system_instruction: str) -
     if usage:  # log token counts only, never the resume text itself (PII)
         logger.info(
             "gemini_call schema=%s prompt_tokens=%s output_tokens=%s",
-            schema.__name__, usage.prompt_token_count, usage.candidates_token_count,
+            schema.__name__,
+            usage.prompt_token_count,
+            usage.candidates_token_count,
         )
 
     if not response.text:
@@ -97,5 +101,5 @@ def embed_texts(texts: list[str], model: str = "gemini-embedding-001") -> list[l
     """Turn texts into vectors. Same order in, same order out."""
     vectors: list[list[float]] = []
     for i in range(0, len(texts), EMBED_BATCH):
-        vectors.extend(_embed_batch(texts[i:i + EMBED_BATCH], model))
+        vectors.extend(_embed_batch(texts[i : i + EMBED_BATCH], model))
     return vectors

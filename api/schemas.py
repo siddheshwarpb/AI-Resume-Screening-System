@@ -1,4 +1,5 @@
 """Request and response bodies that belong to the HTTP layer."""
+
 from typing import Literal, Optional
 
 from pydantic import BaseModel, field_validator
@@ -8,7 +9,7 @@ from src.schemas.job import JobRequirements, KnockoutRule, ScoringWeights
 
 class JobCreate(BaseModel):
     jd_text: str
-    requirements: Optional[JobRequirements] = None   # supply these to skip the LLM parsing step
+    requirements: Optional[JobRequirements] = None  # supply these to skip the LLM parsing step
 
     @field_validator("jd_text")
     @classmethod
@@ -28,12 +29,12 @@ class JobOut(BaseModel):
 
 
 class ScreenRequest(BaseModel):
-    weights: Optional[ScoringWeights] = None            # must sum to 1.0, else the API returns 422
+    weights: Optional[ScoringWeights] = None  # must sum to 1.0, else the API returns 422
     knockout_rules: Optional[list[KnockoutRule]] = None
 
 
 class StatusUpdate(BaseModel):
-    status: Literal["New", "Shortlisted", "Hold", "Rejected"]   # same values as pipeline.STATUS_OPTIONS
+    status: Literal["New", "Shortlisted", "Hold", "Rejected"]  # same values as pipeline.STATUS_OPTIONS
 
 
 class StatusOut(BaseModel):

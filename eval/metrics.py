@@ -1,12 +1,15 @@
 """Ranking metrics. Pure functions: no I/O, no API calls."""
+
 import math
-from typing import Optional, Sequence
+from collections.abc import Sequence
+from typing import Optional
 
 
 def ndcg_at_k(relevance_in_ranked_order: Sequence[int], k: int) -> Optional[float]:
     """Graded NDCG with gain 2^rel - 1. None when no candidate is relevant (undefined)."""
+
     def dcg(rels: Sequence[int]) -> float:
-        return sum((2 ** r - 1) / math.log2(i + 2) for i, r in enumerate(rels))
+        return sum((2**r - 1) / math.log2(i + 2) for i, r in enumerate(rels))
 
     ideal = dcg(sorted(relevance_in_ranked_order, reverse=True)[:k])
     if ideal == 0:
@@ -14,8 +17,7 @@ def ndcg_at_k(relevance_in_ranked_order: Sequence[int], k: int) -> Optional[floa
     return dcg(relevance_in_ranked_order[:k]) / ideal
 
 
-def precision_at_k(relevance_in_ranked_order: Sequence[int], k: int,
-                   threshold: int = 2) -> Optional[float]:
+def precision_at_k(relevance_in_ranked_order: Sequence[int], k: int, threshold: int = 2) -> Optional[float]:
     top = list(relevance_in_ranked_order[:k])
     if not top:
         return None
@@ -45,7 +47,7 @@ def spearman(xs: Sequence[float], ys: Sequence[float]) -> Optional[float]:
     mx, my = sum(rx) / len(rx), sum(ry) / len(ry)
     sxx = sum((a - mx) ** 2 for a in rx)
     syy = sum((b - my) ** 2 for b in ry)
-    if sxx == 0 or syy == 0:        # all tied: correlation is undefined
+    if sxx == 0 or syy == 0:  # all tied: correlation is undefined
         return None
     return sum((a - mx) * (b - my) for a, b in zip(rx, ry)) / math.sqrt(sxx * syy)
 

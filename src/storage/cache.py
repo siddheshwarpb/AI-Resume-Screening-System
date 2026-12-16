@@ -1,9 +1,11 @@
 """Content-addressed cache, stored in the database.
-   extraction: (file sha256, PARSER_VERSION)  -> parsed profile + redacted text
-   embedding : (model, sha256 of the text)    -> vector"""
+extraction: (file sha256, PARSER_VERSION)  -> parsed profile + redacted text
+embedding : (model, sha256 of the text)    -> vector"""
+
 import hashlib
 import json
-from typing import Callable, Optional
+from collections.abc import Callable
+from typing import Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,12 +33,13 @@ def cache_get(db: Session, kind: str, key: str) -> Optional[str]:
 
 
 def cache_set(db: Session, kind: str, key: str, value: str) -> None:
-    db.merge(CacheEntry(kind=kind, key=key, value=value))   # insert, or update if present
+    db.merge(CacheEntry(kind=kind, key=key, value=value))  # insert, or update if present
     db.commit()
 
 
-def cached_embedder(db: Session, embed_fn: Callable[[list[str]], list[list[float]]],
-                    model: str = EMBEDDING_MODEL) -> Callable[[list[str]], list[list[float]]]:
+def cached_embedder(
+    db: Session, embed_fn: Callable[[list[str]], list[list[float]]], model: str = EMBEDDING_MODEL
+) -> Callable[[list[str]], list[list[float]]]:
     """Wrap an embedding function so each distinct text is embedded at most once, ever.
     It has the same signature as embed_fn, so the scoring code does not change at all."""
 
@@ -45,14 +48,15 @@ def cached_embedder(db: Session, embed_fn: Callable[[list[str]], list[list[float
         found: dict[str, list[float]] = {}
         unique = list(dict.fromkeys(keys))
         for i in range(0, len(unique), _CHUNK):
-            rows = db.scalars(select(CacheEntry).where(
-                CacheEntry.kind == "embedding", CacheEntry.key.in_(unique[i:i + _CHUNK])))
+            rows = db.scalars(
+                select(CacheEntry).where(CacheEntry.kind == "embedding", CacheEntry.key.in_(unique[i : i + _CHUNK]))
+            )
             for row in rows:
                 found[row.key] = json.loads(row.value)
 
-        missing = {k: t for k, t in zip(keys, texts) if k not in found}   # de-duplicated by key
+        missing = {k: t for k, t in zip(keys, texts) if k not in found}  # de-duplicated by key
         if missing:
-            vectors = embed_fn(list(missing.values()))       # if this raises, nothing is written
+            vectors = embed_fn(list(missing.values()))  # if this raises, nothing is written
             for (k, _), vec in zip(missing.items(), vectors):
                 found[k] = vec
                 db.merge(CacheEntry(kind="embedding", key=k, value=json.dumps(vec)))

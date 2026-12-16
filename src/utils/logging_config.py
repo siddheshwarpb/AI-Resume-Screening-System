@@ -1,13 +1,15 @@
 """Structured JSON logging. Never log raw resume text or API keys."""
+
 import json
 import logging
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 # Attributes every LogRecord already has; anything else came from `extra={...}`.
 _STANDARD_ATTRS = set(logging.LogRecord("", 0, "", 0, "", (), None).__dict__) | {
-    "message", "asctime",
+    "message",
+    "asctime",
 }
 # Google API keys start with "AIza"; scrub them if one ever slips into a log.
 _KEY_PATTERN = re.compile(r"AIza[0-9A-Za-z_\-]{20,}")
@@ -18,7 +20,7 @@ _configured = False
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload = {
-            "ts": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(),
+            "ts": datetime.fromtimestamp(record.created, tz=UTC).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "message": record.getMessage(),

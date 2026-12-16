@@ -1,4 +1,5 @@
 """S_education: degree level (ordinal), field relevance, certification bonus."""
+
 from src.schemas.job import JobRequirements
 from src.schemas.resume import CandidateProfile, DegreeLevel
 from src.scoring.skill_matcher import job_terms, mentioned
@@ -14,16 +15,28 @@ DEGREE_RANK = {
 
 DEGREE_WEIGHT = 0.75
 FIELD_WEIGHT = 0.25
-OFF_FIELD_SCORE = 40.0     # a different field still counts for something
+OFF_FIELD_SCORE = 40.0  # a different field still counts for something
 CERT_BONUS_EACH = 5.0
 CERT_BONUS_MAX = 10.0
 
 # Simple heuristic for technical jobs. A "required_field" in the job schema would be better;
 # we can add it in Phase 5 when the recruiter can edit requirements.
 TECH_FIELD_HINTS = (
-    "computer", "software", "information", "informatics", "computing", "engineering",
-    "technology", "data", "mathematic", "statistic", "electronic", "electrical",
-    "physics", "artificial", "machine learning",
+    "computer",
+    "software",
+    "information",
+    "informatics",
+    "computing",
+    "engineering",
+    "technology",
+    "data",
+    "mathematic",
+    "statistic",
+    "electronic",
+    "electrical",
+    "physics",
+    "artificial",
+    "machine learning",
 )
 
 

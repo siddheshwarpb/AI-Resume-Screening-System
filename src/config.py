@@ -1,4 +1,5 @@
 """Central, validated application settings loaded from environment / .env."""
+
 import math
 from functools import lru_cache
 
@@ -8,9 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Read from .env; ignore unknown variables instead of crashing.
-    model_config = SettingsConfigDict(
-        env_file=".env", env_file_encoding="utf-8", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # --- Required ---
     google_api_key: str = Field(min_length=1)
@@ -35,10 +34,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _weights_sum_to_one(self) -> "Settings":
-        total = (
-            self.w_skills + self.w_semantic + self.w_lexical
-            + self.w_experience + self.w_education
-        )
+        total = self.w_skills + self.w_semantic + self.w_lexical + self.w_experience + self.w_education
         if not math.isclose(total, 1.0, abs_tol=1e-6):
             raise ValueError(f"Scoring weights must sum to 1.0, got {total:.3f}")
         return self

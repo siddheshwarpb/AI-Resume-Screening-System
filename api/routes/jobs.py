@@ -1,4 +1,5 @@
 """Job, resume-upload, screening and ranking endpoints."""
+
 import logging
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -30,21 +31,26 @@ def create_job(body: JobCreate, db: Session = Depends(get_db), svc: Services = D
     except Exception as exc:
         logger.warning("job parsing failed: %s", type(exc).__name__)
         raise HTTPException(502, "The language-model service failed while parsing the job description.")
-    return JobOut(id=job.id, role_title=job.role_title,
-                  requirements=JobRequirements.model_validate_json(job.requirements_json))
+    return JobOut(
+        id=job.id, role_title=job.role_title, requirements=JobRequirements.model_validate_json(job.requirements_json)
+    )
 
 
 @router.post("/{job_id}/resumes", response_model=service.UploadReport)
-def upload_resumes(job_id: int, files: list[UploadFile] = File(...),
-                   db: Session = Depends(get_db), svc: Services = Depends(get_services)):
-    service.get_job(db, job_id)                       # 404 before reading any upload
+def upload_resumes(
+    job_id: int,
+    files: list[UploadFile] = File(...),
+    db: Session = Depends(get_db),
+    svc: Services = Depends(get_services),
+):
+    service.get_job(db, job_id)  # 404 before reading any upload
     max_files = _limit("MAX_BATCH_FILES", 50)
     max_bytes = _limit("MAX_FILE_SIZE_MB", 10) * 1024 * 1024
     if len(files) > max_files:
         raise HTTPException(413, f"Too many files: the limit is {max_files} per request.")
     payload: list[tuple[str, bytes]] = []
     for f in files:
-        data = f.file.read(max_bytes + 1)             # never read more than the limit
+        data = f.file.read(max_bytes + 1)  # never read more than the limit
         if len(data) > max_bytes:
             raise HTTPException(413, f"{f.filename} is larger than {max_bytes // (1024 * 1024)} MB.")
         payload.append((f.filename or "unnamed", data))
@@ -55,8 +61,13 @@ def upload_resumes(job_id: int, files: list[UploadFile] = File(...),
 
 
 @router.post("/{job_id}/screen", response_model=service.RankingsOut)
-def screen_job(job_id: int, body: ScreenRequest | None = None, blind: bool = True,
-               db: Session = Depends(get_db), svc: Services = Depends(get_services)):
+def screen_job(
+    job_id: int,
+    body: ScreenRequest | None = None,
+    blind: bool = True,
+    db: Session = Depends(get_db),
+    svc: Services = Depends(get_services),
+):
     body = body or ScreenRequest()
     try:
         run = service.run_screening(db, job_id, svc, body.weights, body.knockout_rules)

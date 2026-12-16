@@ -1,5 +1,6 @@
 """S_semantic: how similar the candidate's work is, in meaning, to the job's responsibilities."""
-from typing import Callable, Optional
+
+from collections.abc import Callable
 
 import numpy as np
 

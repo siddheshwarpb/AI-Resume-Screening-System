@@ -1,4 +1,5 @@
 """S_skills: tiered, must-have / nice-to-have weighted skill coverage."""
+
 import re
 from dataclasses import dataclass
 from typing import Optional
@@ -11,12 +12,12 @@ from src.schemas.resume import CandidateProfile
 
 MUST_WEIGHT = 0.75
 NICE_WEIGHT = 0.25
-CREDIT_EXACT = 1.0       # skill in profile and corroborated in experience/text
-CREDIT_UNVERIFIED = 0.35 # skill in profile without supporting mention in text
-CREDIT_PARENT = 0.8      # candidate lists a skill that implies it (FastAPI -> Python)
-CREDIT_TEXT = 0.7        # skill appears in their job descriptions but not their skill list
-SIMILAR_THRESHOLD = 88   # fuzzy cutoff for skills the taxonomy has never seen
-MIN_MENTION_LEN = 3      # shorter names ('Go', 'R') are too ambiguous for text search
+CREDIT_EXACT = 1.0  # skill in profile and corroborated in experience/text
+CREDIT_UNVERIFIED = 0.35  # skill in profile without supporting mention in text
+CREDIT_PARENT = 0.8  # candidate lists a skill that implies it (FastAPI -> Python)
+CREDIT_TEXT = 0.7  # skill appears in their job descriptions but not their skill list
+SIMILAR_THRESHOLD = 88  # fuzzy cutoff for skills the taxonomy has never seen
+MIN_MENTION_LEN = 3  # shorter names ('Go', 'R') are too ambiguous for text search
 
 
 def _k(text: str) -> str:
@@ -108,8 +109,9 @@ class SkillMatchResult:
         return [d.name for d in self.details if d.credit == 0]
 
 
-def _coverage(reqs: list[SkillRequirement], ctx: SkillContext, must: bool,
-              details: list[SkillDetail]) -> Optional[float]:
+def _coverage(
+    reqs: list[SkillRequirement], ctx: SkillContext, must: bool, details: list[SkillDetail]
+) -> Optional[float]:
     credits = []
     for r in reqs:
         c, method = ctx.credit(r.name, r.canonical_name)
@@ -118,8 +120,9 @@ def _coverage(reqs: list[SkillRequirement], ctx: SkillContext, must: bool,
     return sum(credits) / len(credits) if credits else None
 
 
-def match_skills(job: JobRequirements, profile: CandidateProfile,
-                 ctx: Optional[SkillContext] = None) -> SkillMatchResult:
+def match_skills(
+    job: JobRequirements, profile: CandidateProfile, ctx: Optional[SkillContext] = None
+) -> SkillMatchResult:
     ctx = ctx or SkillContext(profile)
     details: list[SkillDetail] = []
     must = _coverage(job.must_have_skills, ctx, True, details)

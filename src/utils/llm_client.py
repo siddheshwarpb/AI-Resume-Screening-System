@@ -1,4 +1,5 @@
 """Single entry point for all Gemini calls: retries + token/cost tracking."""
+
 import logging
 import time
 from dataclasses import dataclass
@@ -46,9 +47,7 @@ class LLMClient:
         reraise=True,
     )
     def _call(self, contents, config: types.GenerateContentConfig):
-        return self._client.models.generate_content(
-            model=self._settings.gemini_model, contents=contents, config=config
-        )
+        return self._client.models.generate_content(model=self._settings.gemini_model, contents=contents, config=config)
 
     def generate(
         self,
@@ -59,9 +58,7 @@ class LLMClient:
         response_schema=None,
     ):
         """Call Gemini. Pass a Pydantic class as response_schema for JSON output."""
-        config = types.GenerateContentConfig(
-            system_instruction=system_instruction, temperature=temperature
-        )
+        config = types.GenerateContentConfig(system_instruction=system_instruction, temperature=temperature)
         if response_schema is not None:
             config.response_mime_type = "application/json"
             config.response_schema = response_schema
@@ -73,10 +70,7 @@ class LLMClient:
         meta = response.usage_metadata
         in_tok = (meta.prompt_token_count or 0) if meta else 0
         out_tok = (meta.candidates_token_count or 0) if meta else 0
-        cost = (
-            in_tok * self._settings.price_input_per_1m
-            + out_tok * self._settings.price_output_per_1m
-        ) / 1_000_000
+        cost = (in_tok * self._settings.price_input_per_1m + out_tok * self._settings.price_output_per_1m) / 1_000_000
 
         self.usage.calls += 1
         self.usage.input_tokens += in_tok

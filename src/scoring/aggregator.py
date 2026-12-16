@@ -1,8 +1,10 @@
 """Combine sub-scores, apply knockout rules, assign tiers, rank candidates."""
+
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
-from typing import Callable, Optional
+from typing import Optional
 
 from src.extraction.resume_extractor import compute_total_experience_years
 from src.extraction.skill_taxonomy import get_taxonomy
@@ -25,7 +27,7 @@ POTENTIAL_MIN = 60.0
 @dataclass
 class CandidateInput:
     filename: str
-    label: str            # what the UI shows: a real name, or "Candidate #A104" in Blind Mode
+    label: str  # what the UI shows: a real name, or "Candidate #A104" in Blind Mode
     profile: CandidateProfile
     resume_text: str
 
@@ -37,13 +39,18 @@ class ScoredCandidate:
     fit_tier: FitTier
 
 
-def combine_scores(w: ScoringWeights, s_skills: float, s_semantic: Optional[float],
-                   s_lexical: float, s_experience: float, s_education: float) -> float:
+def combine_scores(
+    w: ScoringWeights,
+    s_skills: float,
+    s_semantic: Optional[float],
+    s_lexical: float,
+    s_experience: float,
+    s_education: float,
+) -> float:
     """S_total = w1*S_skills + w2*S_semantic + w3*S_lexical + w4*S_experience + w5*S_education.
     A signal that is None (e.g. embeddings were unavailable) is dropped and the remaining
     weights are rescaled to sum to 1, so the total stays on a 0-100 scale."""
-    parts = [(w.w1, s_skills), (w.w2, s_semantic), (w.w3, s_lexical),
-             (w.w4, s_experience), (w.w5, s_education)]
+    parts = [(w.w1, s_skills), (w.w2, s_semantic), (w.w3, s_lexical), (w.w4, s_experience), (w.w5, s_education)]
     active = [(wt, s) for wt, s in parts if s is not None]
     wsum = sum(wt for wt, _ in active)
     if wsum <= 0:
@@ -52,8 +59,7 @@ def combine_scores(w: ScoringWeights, s_skills: float, s_semantic: Optional[floa
     return round(max(0.0, min(100.0, total)), 2)
 
 
-def evaluate_knockouts(job: JobRequirements, profile: CandidateProfile,
-                       ctx: SkillContext) -> list[str]:
+def evaluate_knockouts(job: JobRequirements, profile: CandidateProfile, ctx: SkillContext) -> list[str]:
     """Return human-readable flags for every enabled rule the candidate fails."""
     flags: list[str] = []
     for rule in job.knockout_rules:
@@ -108,9 +114,14 @@ def _with_current_experience(profile: CandidateProfile, today: date) -> Candidat
     return profile.model_copy(update={"total_experience_years": years})
 
 
-def score_candidate(job: JobRequirements, profile: CandidateProfile, resume_text: str,
-                    jd_text: str, s_semantic: Optional[float],
-                    today: Optional[date] = None) -> ScoredCandidate:
+def score_candidate(
+    job: JobRequirements,
+    profile: CandidateProfile,
+    resume_text: str,
+    jd_text: str,
+    s_semantic: Optional[float],
+    today: Optional[date] = None,
+) -> ScoredCandidate:
     effective_today = today or date.today()
     profile = _with_current_experience(profile, effective_today)
     ctx = SkillContext(profile)
@@ -120,8 +131,7 @@ def score_candidate(job: JobRequirements, profile: CandidateProfile, resume_text
     s_education = score_education(job, profile)
     flags = evaluate_knockouts(job, profile, ctx)
 
-    total = combine_scores(job.weights, skills.score, s_semantic, lexical.score,
-                           experience.score, s_education)
+    total = combine_scores(job.weights, skills.score, s_semantic, lexical.score, experience.score, s_education)
     breakdown = MatchBreakdown(
         s_skills=skills.score,
         s_semantic=s_semantic if s_semantic is not None else 0.0,
@@ -136,14 +146,12 @@ def score_candidate(job: JobRequirements, profile: CandidateProfile, resume_text
     return ScoredCandidate(breakdown, total, assign_tier(total, flags))
 
 
-def rank_candidates(candidates: list[CandidateInput],
-                    scored: list[ScoredCandidate]) -> list[RankedCandidate]:
+def rank_candidates(candidates: list[CandidateInput], scored: list[ScoredCandidate]) -> list[RankedCandidate]:
     """Unflagged candidates first (best score first), flagged ones after. Ties broken
     by filename so the order is always the same."""
     order = sorted(
         range(len(candidates)),
-        key=lambda i: (bool(scored[i].breakdown.knockout_flags),
-                       -scored[i].total_score, candidates[i].filename),
+        key=lambda i: (bool(scored[i].breakdown.knockout_flags), -scored[i].total_score, candidates[i].filename),
     )
     return [
         RankedCandidate(
@@ -159,9 +167,13 @@ def rank_candidates(candidates: list[CandidateInput],
     ]
 
 
-def score_batch(job: JobRequirements, jd_text: str, candidates: list[CandidateInput],
-                embed_fn: Callable[[list[str]], list[list[float]]] = embed_texts,
-                today: Optional[date] = None) -> list[RankedCandidate]:
+def score_batch(
+    job: JobRequirements,
+    jd_text: str,
+    candidates: list[CandidateInput],
+    embed_fn: Callable[[list[str]], list[list[float]]] = embed_texts,
+    today: Optional[date] = None,
+) -> list[RankedCandidate]:
     """The whole Phase 4 pipeline for one job and a batch of candidates."""
     effective_today = today or date.today()
     refreshed = [
@@ -174,16 +186,12 @@ def score_batch(job: JobRequirements, jd_text: str, candidates: list[CandidateIn
         for c in candidates
     ]
     try:
-        semantic: list[Optional[float]] = list(
-            semantic_scores(job, [c.profile for c in refreshed], embed_fn)
-        )
+        semantic: list[Optional[float]] = list(semantic_scores(job, [c.profile for c in refreshed], embed_fn))
     except Exception as exc:  # embeddings are optional: degrade gracefully, never crash
-        logger.warning("Semantic scoring unavailable (%s); rescaling the other weights.",
-                       type(exc).__name__)
+        logger.warning("Semantic scoring unavailable (%s); rescaling the other weights.", type(exc).__name__)
         semantic = [None] * len(refreshed)
 
     scored = [
-        score_candidate(job, c.profile, c.resume_text, jd_text, s, effective_today)
-        for c, s in zip(refreshed, semantic)
+        score_candidate(job, c.profile, c.resume_text, jd_text, s, effective_today) for c, s in zip(refreshed, semantic)
     ]
     return rank_candidates(refreshed, scored)

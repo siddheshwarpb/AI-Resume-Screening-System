@@ -2,20 +2,30 @@ from datetime import date
 
 from src.extraction.resume_extractor import compute_total_experience_years
 from src.extraction.skill_taxonomy import get_taxonomy
-from src.schemas.job import (JobRequirements, KnockoutRule, KnockoutType,
-                             ScoringWeights, SeniorityLevel, SkillRequirement)
-from src.schemas.resume import (CandidateProfile, DegreeLevel, EducationItem,
-                                ExperienceItem, ExtractedSkill)
-from src.schemas.scoring import FitTier
-from src.scoring.aggregator import (CandidateInput, ScoredCandidate, assign_tier,
-                                    combine_scores, evaluate_knockouts, rank_candidates,
-                                    score_batch)
+from src.schemas.job import (
+    JobRequirements,
+    KnockoutRule,
+    KnockoutType,
+    ScoringWeights,
+    SeniorityLevel,
+    SkillRequirement,
+)
+from src.schemas.resume import CandidateProfile, DegreeLevel, EducationItem, ExperienceItem, ExtractedSkill
+from src.schemas.scoring import FitTier, MatchBreakdown
+from src.scoring.aggregator import (
+    CandidateInput,
+    ScoredCandidate,
+    assign_tier,
+    combine_scores,
+    evaluate_knockouts,
+    rank_candidates,
+    score_batch,
+)
 from src.scoring.education_scorer import score_education
 from src.scoring.embeddings import semantic_scores
 from src.scoring.experience_scorer import score_experience
 from src.scoring.lexical import lexical_score
 from src.scoring.skill_matcher import SkillContext, match_skills
-from src.schemas.scoring import MatchBreakdown
 
 TODAY = date(2024, 6, 15)
 
@@ -40,14 +50,16 @@ def profile(skills=(), experience=(), education=(), certs=()):
 
 
 def job(must=(), nice=(), **kw):
-    return JobRequirements(role_title="Backend Engineer",
-                           must_have_skills=[req(s) for s in must],
-                           nice_to_have_skills=[req(s) for s in nice], **kw)
+    return JobRequirements(
+        role_title="Backend Engineer",
+        must_have_skills=[req(s) for s in must],
+        nice_to_have_skills=[req(s) for s in nice],
+        **kw,
+    )
 
 
 def work(title, start, end, skills=(), desc=""):
-    return ExperienceItem(job_title=title, start_date=start, end_date=end,
-                          skills_used=list(skills), description=desc)
+    return ExperienceItem(job_title=title, start_date=start, end_date=end, skills_used=list(skills), description=desc)
 
 
 # ---------- 4.1 skills ----------
@@ -66,8 +78,7 @@ def test_skill_tiers():
 
 
 def test_skill_mentioned_in_text():
-    p = profile(experience=[work("Data Engineer", "2020-01", "2021-01",
-                                 desc="Built pipelines with Kafka and Spark")])
+    p = profile(experience=[work("Data Engineer", "2020-01", "2021-01", desc="Built pipelines with Kafka and Spark")])
     assert match_skills(job(must=["Kafka"]), p).score == 70.0
 
 
@@ -96,10 +107,12 @@ def test_lexical_prefers_special_terms():
 
 # ---------- 4.4 experience ----------
 def exp_profile():
-    return profile(experience=[
-        work("Backend Dev", "2018-01", "2020-12", skills=["Python"]),
-        work("Accountant", "2021-01", "2021-12", skills=["Excel"]),
-    ])
+    return profile(
+        experience=[
+            work("Backend Dev", "2018-01", "2020-12", skills=["Python"]),
+            work("Accountant", "2021-01", "2021-12", skills=["Excel"]),
+        ]
+    )
 
 
 def test_only_relevant_years_count():
@@ -108,8 +121,7 @@ def test_only_relevant_years_count():
 
 
 def test_meeting_requirement_scores_100():
-    assert score_experience(job(must=["Python"], min_years_experience=3.0),
-                            exp_profile(), TODAY).score == 100.0
+    assert score_experience(job(must=["Python"], min_years_experience=3.0), exp_profile(), TODAY).score == 100.0
 
 
 def test_seniority_alone():
@@ -141,7 +153,7 @@ def test_relevant_certification_bonus():
 def test_combine_scores():
     w = ScoringWeights()
     assert combine_scores(w, 100, 50, 0, 100, 50) == 72.5
-    assert combine_scores(w, 100, None, 100, 100, 100) == 100.0   # weights rescaled
+    assert combine_scores(w, 100, None, 100, 100, 100) == 100.0  # weights rescaled
     assert combine_scores(w, 100, None, 0, 100, 50) == 80.0
 
 
@@ -155,12 +167,14 @@ def test_tiers():
 
 def test_knockouts():
     p = profile(["Python"], experience=[work("Dev", "2021-01", "2023-12")])  # 3 years
-    j = job(knockout_rules=[
-        KnockoutRule(rule_type=KnockoutType.MIN_YEARS, value="5"),
-        KnockoutRule(rule_type=KnockoutType.REQUIRED_SKILL, value="k8s"),
-        KnockoutRule(rule_type=KnockoutType.REQUIRED_SKILL, value="Python"),
-        KnockoutRule(rule_type=KnockoutType.MIN_YEARS, value="10", enabled=False),
-    ])
+    j = job(
+        knockout_rules=[
+            KnockoutRule(rule_type=KnockoutType.MIN_YEARS, value="5"),
+            KnockoutRule(rule_type=KnockoutType.REQUIRED_SKILL, value="k8s"),
+            KnockoutRule(rule_type=KnockoutType.REQUIRED_SKILL, value="Python"),
+            KnockoutRule(rule_type=KnockoutType.MIN_YEARS, value="10", enabled=False),
+        ]
+    )
     flags = evaluate_knockouts(j, p, SkillContext(p))
     assert len(flags) == 2
     assert "3 of 5" in flags[0] and "Kubernetes" in flags[1]
@@ -196,8 +210,11 @@ def test_batch_survives_embedding_failure():
     def broken(_texts):
         raise RuntimeError("API down")
 
-    good = profile(["Python"], experience=[work("Dev", "2018-01", "2023-12", skills=["Python"])],
-                   education=[edu(DegreeLevel.BACHELORS, "Computer Science")])
+    good = profile(
+        ["Python"],
+        experience=[work("Dev", "2018-01", "2023-12", skills=["Python"])],
+        education=[edu(DegreeLevel.BACHELORS, "Computer Science")],
+    )
     weak = profile(["Excel"])
     j = job(must=["Python"], min_years_experience=3.0, required_education=DegreeLevel.BACHELORS)
     people = [CandidateInput("weak.pdf", "W", weak, ""), CandidateInput("good.pdf", "G", good, "Python dev")]

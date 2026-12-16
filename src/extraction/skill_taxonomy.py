@@ -1,18 +1,20 @@
 """Skill taxonomy: alias normalization, guarded fuzzy matching, parent expansion."""
+
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Optional
 
 from rapidfuzz import fuzz, process
 
 # This file is src/extraction/skill_taxonomy.py -> parents[2] is the project root.
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "data" / "skill_taxonomy.json"
 
-FUZZY_THRESHOLD = 90   # similarity score (0-100) required for a fuzzy match
-MIN_FUZZY_LENGTH = 6   # shorter strings never use fuzzy matching
+FUZZY_THRESHOLD = 90  # similarity score (0-100) required for a fuzzy match
+MIN_FUZZY_LENGTH = 6  # shorter strings never use fuzzy matching
 
 
 def _key(text: str) -> str:
@@ -42,9 +44,7 @@ class SkillTaxonomy:
             self._entries[canon] = entry
             for k in {_key(canon), *(_key(a) for a in entry.get("aliases", []))}:
                 if k in self._alias_map and self._alias_map[k] != canon:
-                    raise ValueError(
-                        f"Alias '{k}' claimed by both '{self._alias_map[k]}' and '{canon}'"
-                    )
+                    raise ValueError(f"Alias '{k}' claimed by both '{self._alias_map[k]}' and '{canon}'")
                 self._alias_map[k] = canon
 
         # Data integrity: every parent must itself be a real skill.
@@ -71,9 +71,7 @@ class SkillTaxonomy:
         # Layer 2: guarded fuzzy matching
         if len(key) < MIN_FUZZY_LENGTH:
             return None
-        best = process.extractOne(
-            key, self._choices, scorer=fuzz.ratio, score_cutoff=FUZZY_THRESHOLD
-        )
+        best = process.extractOne(key, self._choices, scorer=fuzz.ratio, score_cutoff=FUZZY_THRESHOLD)
         if best is None:
             return None
         candidate_key = best[0]

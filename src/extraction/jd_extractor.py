@@ -1,4 +1,5 @@
 """Job description extraction: Gemini reads it, code normalizes and sanity-checks it."""
+
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -54,8 +55,9 @@ def build_job_requirements(llm: LLMJobDescription) -> JobRequirements:
     must = _to_requirements(llm.must_have_skills)
     must_keys = {r.canonical_name or r.name.lower() for r in must}
     # A skill listed as required must not also count as "nice to have".
-    nice = [r for r in _to_requirements(llm.nice_to_have_skills)
-            if (r.canonical_name or r.name.lower()) not in must_keys]
+    nice = [
+        r for r in _to_requirements(llm.nice_to_have_skills) if (r.canonical_name or r.name.lower()) not in must_keys
+    ]
 
     years = llm.min_years_experience
     if years is not None and not 0 <= years <= 40:  # sanity check against LLM mistakes
@@ -78,7 +80,5 @@ def extract_job_requirements(jd_text: str) -> JobRequirements:
     text = jd_text.strip()[:MAX_JD_CHARS]
     if not text:
         raise ValueError("Job description is empty.")
-    llm = generate_structured(
-        f"<job_description>\n{text}\n</job_description>", LLMJobDescription, JD_SYSTEM_PROMPT
-    )
+    llm = generate_structured(f"<job_description>\n{text}\n</job_description>", LLMJobDescription, JD_SYSTEM_PROMPT)
     return build_job_requirements(llm)

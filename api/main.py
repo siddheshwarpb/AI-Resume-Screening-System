@@ -1,4 +1,5 @@
 """FastAPI entrypoint. Run from the project root with: uvicorn api.main:app --reload"""
+
 import logging
 import os
 from contextlib import asynccontextmanager

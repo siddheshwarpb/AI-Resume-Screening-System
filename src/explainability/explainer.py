@@ -1,5 +1,6 @@
 """Evidence quotes, gap analysis and interview questions.
 Deterministic on purpose: no LLM, so nothing can be invented and it costs nothing per candidate."""
+
 import re
 from datetime import date
 from typing import Optional
@@ -42,7 +43,7 @@ def _excerpt(line: str, pat: re.Pattern) -> str:
         return line
     m = pat.search(line)
     start = max(0, m.start() - MAX_QUOTE // 2)
-    return line[start:start + MAX_QUOTE].strip()
+    return line[start : start + MAX_QUOTE].strip()
 
 
 def find_quote(terms: list[str], text: str) -> Optional[str]:
@@ -62,8 +63,9 @@ def find_quote(terms: list[str], text: str) -> Optional[str]:
     return None
 
 
-def build_evidence(job: JobRequirements, profile: CandidateProfile, text: str,
-                   details: list[SkillDetail]) -> list[EvidenceSnippet]:
+def build_evidence(
+    job: JobRequirements, profile: CandidateProfile, text: str, details: list[SkillDetail]
+) -> list[EvidenceSnippet]:
     tx = get_taxonomy()
     evidence: list[EvidenceSnippet] = []
 
@@ -71,12 +73,13 @@ def build_evidence(job: JobRequirements, profile: CandidateProfile, text: str,
         if d.credit == 0:
             continue
         # Search for the requirement itself plus the candidate's own spellings of it.
-        terms = [d.name] + [s.name for s in profile.skills
-                            if (s.canonical_name or s.name).lower() == d.name.lower()]
+        terms = [d.name] + [s.name for s in profile.skills if (s.canonical_name or s.name).lower() == d.name.lower()]
         if d.method == "parent":  # e.g. requirement Python, candidate lists FastAPI
-            terms += [s.name for s in profile.skills
-                      if s.canonical_name and s.canonical_name != d.name
-                      and d.name in tx.implied_skills([s.canonical_name])]
+            terms += [
+                s.name
+                for s in profile.skills
+                if s.canonical_name and s.canonical_name != d.name and d.name in tx.implied_skills([s.canonical_name])
+            ]
         quote = find_quote(terms, text)
         if quote:
             evidence.append(EvidenceSnippet(requirement=d.name, quote=quote, section="resume"))
@@ -87,15 +90,15 @@ def build_evidence(job: JobRequirements, profile: CandidateProfile, text: str,
             if DEGREE_RANK[e.degree_level] >= DEGREE_RANK[need]:
                 quote = find_quote([t for t in (e.institution, e.degree, e.field_of_study) if t], text)
                 if quote:
-                    evidence.append(EvidenceSnippet(requirement=f"Education: {need.value}",
-                                                    quote=quote, section="education"))
+                    evidence.append(
+                        EvidenceSnippet(requirement=f"Education: {need.value}", quote=quote, section="education")
+                    )
                     break
     return evidence
 
 
 # ---------------------------------------------------------------- gaps and questions
-def _gaps(job: JobRequirements, profile: CandidateProfile, details: list[SkillDetail],
-          rel_years: float) -> list[str]:
+def _gaps(job: JobRequirements, profile: CandidateProfile, details: list[SkillDetail], rel_years: float) -> list[str]:
     gaps: list[str] = []
     for d in details:
         kind = "Must-have" if d.must_have else "Nice-to-have"
@@ -115,25 +118,41 @@ def _questions(job: JobRequirements, details: list[SkillDetail], rel_years: floa
     for d in sorted((d for d in details if d.credit < 1), key=lambda d: d.credit):
         prio = 0 if d.must_have else 2
         if d.credit == 0:
-            text = (f"Your resume doesn't mention {d.name}. Have you used it or something comparable? "
-                    f"Describe a concrete example.")
+            text = (
+                f"Your resume doesn't mention {d.name}. Have you used it or something comparable? "
+                f"Describe a concrete example."
+            )
         elif d.method == "parent":
-            text = (f"{d.name} is implied by other skills on your resume. "
-                    f"Walk me through your hands-on work with {d.name} itself.")
+            text = (
+                f"{d.name} is implied by other skills on your resume. "
+                f"Walk me through your hands-on work with {d.name} itself."
+            )
         else:
-            text = (f"You touch on {d.name} in your work history but don't list it as a skill. "
-                    f"How central was it, and how recently did you use it?")
+            text = (
+                f"You touch on {d.name} in your work history but don't list it as a skill. "
+                f"How central was it, and how recently did you use it?"
+            )
         items.append((prio, text))
     need = job.min_years_experience
     if need and rel_years < need:
-        items.append((1, f"This role needs about {need:g} years of directly relevant experience and your resume "
-                         f"shows about {rel_years:g}. Which projects best show you can work at that level?"))
+        items.append(
+            (
+                1,
+                f"This role needs about {need:g} years of directly relevant experience and your resume "
+                f"shows about {rel_years:g}. Which projects best show you can work at that level?",
+            )
+        )
     items.sort(key=lambda x: x[0])  # stable: keeps the missing-before-partial order inside a group
     return [t for _, t in items][:MAX_QUESTIONS]
 
 
-def explain_candidate(job: JobRequirements, profile: CandidateProfile, resume_text: str,
-                      breakdown: MatchBreakdown, today: Optional[date] = None) -> CandidateExplanation:
+def explain_candidate(
+    job: JobRequirements,
+    profile: CandidateProfile,
+    resume_text: str,
+    breakdown: MatchBreakdown,
+    today: Optional[date] = None,
+) -> CandidateExplanation:
     details = match_skills(job, profile).details
     rel = relevant_years(job, profile, today)
 

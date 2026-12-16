@@ -1,4 +1,5 @@
 """Unit tests for Phase 2 ingestion: detect_type, PDF/DOCX parsers, router, and ZIP guards."""
+
 import io
 import zipfile
 
@@ -8,7 +9,7 @@ from docx import Document
 
 from src.config import Settings
 from src.ingestion.docx_parser import DocxParseError, parse_docx
-from src.ingestion.pdf_parser import PDFParseError, PasswordProtectedError, parse_pdf
+from src.ingestion.pdf_parser import PasswordProtectedError, PDFParseError, parse_pdf
 from src.ingestion.router import detect_type, ingest_files
 
 
@@ -138,10 +139,12 @@ def test_docx_paragraphs_and_tables_extracted_in_order():
 def test_router_mixed_batch_and_limits():
     good_text = b"Asha Patel\nSenior Backend Engineer with 6 years experience in Python and Kubernetes."
     good_pdf = _make_pdf("Vikram Singh\nStaff Backend Engineer with 8 years experience in Go, PostgreSQL, and Docker.")
-    bundle = _make_zip([
-        ("team/c1.txt", b"Rohan Verma\nCloud Engineer with 5 years Terraform and AWS experience."),
-        ("team/c2.txt", b"Meera Nair\nData Scientist with 4 years PyTorch and SQL experience."),
-    ])
+    bundle = _make_zip(
+        [
+            ("team/c1.txt", b"Rohan Verma\nCloud Engineer with 5 years Terraform and AWS experience."),
+            ("team/c2.txt", b"Meera Nair\nData Scientist with 4 years PyTorch and SQL experience."),
+        ]
+    )
 
     results = ingest_files(
         [

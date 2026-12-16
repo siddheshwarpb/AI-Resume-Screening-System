@@ -3,9 +3,9 @@
 import hashlib
 import io
 import logging
-from pathlib import PurePosixPath
 import re
 import zipfile
+from pathlib import PurePosixPath
 
 from src.config import Settings
 from src.ingestion.docx_parser import DocxParseError, parse_docx
@@ -93,35 +93,25 @@ def _expand_zip(zip_name: str, data: bytes, settings: Settings):
             label = f"{zip_name}/{name}"
 
             # silently skip macOS junk and hidden files
-            if (parts and parts[0] == "__MACOSX") or (
-                parts and parts[-1].startswith(".")
-            ):
+            if (parts and parts[0] == "__MACOSX") or (parts and parts[-1].startswith(".")):
                 continue
             if name.startswith(("/", "\\")) or ".." in parts:
                 problems.append(_fail(label, "Unsafe path in ZIP (path traversal)"))
                 continue
             if info.file_size > max_bytes:
-                problems.append(
-                    _fail(label, f"File exceeds {settings.max_file_size_mb} MB")
-                )
+                problems.append(_fail(label, f"File exceeds {settings.max_file_size_mb} MB"))
                 continue
             if info.file_size / max(info.compress_size, 1) > MAX_COMPRESSION_RATIO:
-                problems.append(
-                    _fail(label, "Suspicious compression ratio (possible zip bomb)")
-                )
+                problems.append(_fail(label, "Suspicious compression ratio (possible zip bomb)"))
                 continue
             try:
                 with zf.open(info) as fh:
                     content = fh.read(max_bytes + 1)  # bounded: never trust declared size
             except Exception:
-                problems.append(
-                    _fail(label, "Cannot read ZIP entry (encrypted or corrupt)")
-                )
+                problems.append(_fail(label, "Cannot read ZIP entry (encrypted or corrupt)"))
                 continue
             if len(content) > max_bytes:
-                problems.append(
-                    _fail(label, f"File exceeds {settings.max_file_size_mb} MB")
-                )
+                problems.append(_fail(label, f"File exceeds {settings.max_file_size_mb} MB"))
                 continue
             budget -= len(content)
             if budget < 0:
@@ -151,9 +141,7 @@ def _parse_one(name: str, data: bytes, sha: str, ocr_fn: OcrFn | None) -> Ingest
     except (PDFParseError, DocxParseError) as exc:
         return _fail(name, str(exc), kind, sha)
     except Exception:
-        logger.exception(
-            "ingest_unexpected_error", extra={"sha": sha[:12], "doc_type": kind}
-        )
+        logger.exception("ingest_unexpected_error", extra={"sha": sha[:12], "doc_type": kind})
         return _fail(name, "Unexpected error while parsing", kind, sha)
 
     cleaned = sanitize_text(raw)
@@ -194,9 +182,7 @@ def ingest_files(
 
     if len(queue) > settings.max_batch_files:  # 2) enforce batch limit
         for name, _ in queue[settings.max_batch_files :]:
-            results.append(
-                _fail(name, f"Batch limit of {settings.max_batch_files} files exceeded")
-            )
+            results.append(_fail(name, f"Batch limit of {settings.max_batch_files} files exceeded"))
         queue = queue[: settings.max_batch_files]
 
     seen_bytes: dict[str, str] = {}  # sha256 -> first filename
@@ -230,8 +216,6 @@ def ingest_files(
                 seen_text[text_hash] = name
         results.append(result)
 
-    counts = {
-        s: sum(r.status == s for r in results) for s in ("success", "duplicate", "failed")
-    }
+    counts = {s: sum(r.status == s for r in results) for s in ("success", "duplicate", "failed")}
     logger.info("ingest_batch", extra=counts)
     return results

@@ -1,4 +1,5 @@
 """S_lexical: weighted coverage of the job description's exact terms."""
+
 import re
 from dataclasses import dataclass
 
@@ -7,12 +8,42 @@ from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 # Keeps 'soc2', 'c++', 'c#', 'node.js', 'ci/cd' as single tokens.
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9+#]*(?:[./\-][A-Za-z0-9+#]+)*")
 
-FILLER = frozenset({
-    "experience", "experienced", "work", "working", "team", "teams", "ability", "strong",
-    "skill", "skills", "knowledge", "required", "preferred", "looking", "year", "years",
-    "role", "responsibility", "responsibilities", "must", "plus", "bonus", "degree",
-    "related", "field", "candidate", "join", "company", "and/or", "e.g", "i.e", "etc",
-})
+FILLER = frozenset(
+    {
+        "experience",
+        "experienced",
+        "work",
+        "working",
+        "team",
+        "teams",
+        "ability",
+        "strong",
+        "skill",
+        "skills",
+        "knowledge",
+        "required",
+        "preferred",
+        "looking",
+        "year",
+        "years",
+        "role",
+        "responsibility",
+        "responsibilities",
+        "must",
+        "plus",
+        "bonus",
+        "degree",
+        "related",
+        "field",
+        "candidate",
+        "join",
+        "company",
+        "and/or",
+        "e.g",
+        "i.e",
+        "etc",
+    }
+)
 SPECIAL_WEIGHT = 3.0
 
 
@@ -24,9 +55,7 @@ def _norm(token: str) -> str:
 
 def _is_special(token: str) -> bool:
     """Acronyms, camelCase tools and symbol terms: SOC2, HIPAA, gRPC, FastAPI, C++, CI/CD."""
-    return (any(c.isdigit() for c in token)
-            or any(c.isupper() for c in token[1:])
-            or any(c in "+#./" for c in token))
+    return any(c.isdigit() for c in token) or any(c.isupper() for c in token[1:]) or any(c in "+#./" for c in token)
 
 
 def jd_terms(jd_text: str) -> dict[str, float]:

@@ -3,7 +3,6 @@ from pathlib import Path
 import pytest
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import sessionmaker
 
 from src.schemas.job import JobRequirements
 from src.schemas.resume import CandidateProfile
@@ -44,7 +43,7 @@ def test_cached_embedder_only_embeds_new_texts(db):
     assert embed(["aa", "bbb"]) == [[2.0, 1.0], [3.0, 1.0]]
     assert embed(["bbb", "aa", "c"]) == [[3.0, 1.0], [2.0, 1.0], [1.0, 1.0]]
     embed(["aa"])
-    assert calls == [["aa", "bbb"], ["c"]]       # the third call never reached the API
+    assert calls == [["aa", "bbb"], ["c"]]  # the third call never reached the API
 
 
 def test_duplicate_texts_in_one_call_are_embedded_once(db):
@@ -119,4 +118,13 @@ def test_alembic_migrations_upgrade_empty_sqlite(tmp_path: Path):
     run_migrations(url)
     eng = make_engine(url)
     tables = set(inspect(eng).get_table_names())
-    assert {"jobs", "candidates", "resumes", "screening_runs", "candidate_scores", "recruiter_notes", "cache_entries"} <= tables
+    expected = {
+        "jobs",
+        "candidates",
+        "resumes",
+        "screening_runs",
+        "candidate_scores",
+        "recruiter_notes",
+        "cache_entries",
+    }
+    assert expected <= tables

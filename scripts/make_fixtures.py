@@ -1,4 +1,5 @@
 """Generate sample files in samples/ to test Phase 2."""
+
 import zipfile
 from pathlib import Path
 
@@ -59,8 +60,7 @@ d.save(OUT / "anita.docx")
 (OUT / "corrupt.pdf").write_bytes(b"%PDF-1.4 this is not really a pdf")
 locked = fitz.open()
 locked.new_page().insert_text((50, 50), "secret resume " * 20)
-locked.save(OUT / "locked.pdf", encryption=fitz.PDF_ENCRYPT_AES_256,
-            user_pw="secret", owner_pw="secret")
+locked.save(OUT / "locked.pdf", encryption=fitz.PDF_ENCRYPT_AES_256, user_pw="secret", owner_pw="secret")
 locked.close()
 
 # 8) ZIP: a new resume + a copy of anita.docx (should be flagged duplicate)

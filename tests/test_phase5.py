@@ -1,6 +1,13 @@
 from src.explainability.explainer import explain_candidate, find_quote
-from src.pipeline import (ProcessedResume, csv_safe, display_name, redact_pii, rows_to_csv,
-                          screen, weighted_contributions)
+from src.pipeline import (
+    ProcessedResume,
+    csv_safe,
+    display_name,
+    redact_pii,
+    rows_to_csv,
+    screen,
+    weighted_contributions,
+)
 from src.schemas.job import ScoringWeights
 from src.schemas.resume import ContactInfo
 from src.schemas.scoring import MatchBreakdown
@@ -39,14 +46,13 @@ def test_explanation_evidence_gaps_questions():
     assert all(e.quote in text for e in ex.evidence)
     assert any("Kubernetes" in g for g in ex.gaps)
     assert any("Relevant experience" in g for g in ex.gaps)
-    assert "Kubernetes" in ex.interview_questions[0]   # must-have gap comes first
+    assert "Kubernetes" in ex.interview_questions[0]  # must-have gap comes first
     assert 1 <= len(ex.interview_questions) <= 5
     assert "1 of 2 must-have" in ex.summary
 
 
 def test_redact_pii():
-    c = ContactInfo(full_name="Asha Patel", email="asha@x.com", phone="+91 98765 43210",
-                    links=["github.com/asha-p"])
+    c = ContactInfo(full_name="Asha Patel", email="asha@x.com", phone="+91 98765 43210", links=["github.com/asha-p"])
     out = redact_pii("Asha Patel\nasha@x.com | +91 98765 43210\ngithub.com/asha-p\nBuilt APIs", c)
     assert "Asha" not in out and "asha@" not in out and "98765" not in out and "github" not in out
     assert "Built APIs" in out
@@ -75,9 +81,13 @@ def test_screen_hides_identity_and_survives_embedding_failure():
 
     p = profile(["Python"], experience=[work("Dev", "2020-01", "2023-12", skills=["Python"])])
     p.contact = ContactInfo(full_name="Asha Patel", email="asha@x.com")
-    res = screen(job(must=["Python"]), "Python dev",
-                 [ProcessedResume("asha.pdf", "h1", p, "Built APIs in Python")],
-                 embed_fn=broken, today=TODAY)
+    res = screen(
+        job(must=["Python"]),
+        "Python dev",
+        [ProcessedResume("asha.pdf", "h1", p, "Built APIs in Python")],
+        embed_fn=broken,
+        today=TODAY,
+    )
 
     r = res.ranked[0]
     assert r.candidate_label == "Candidate #A101"
