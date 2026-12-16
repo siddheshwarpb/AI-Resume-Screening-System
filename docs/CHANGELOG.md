@@ -105,6 +105,15 @@ Ensures a new developer or operator can configure, run, test, evaluate, and safe
 - **`scripts/smoke_test.py`**: Added `$0`-cost offline Compose smoke-test script verifying `/health`, UI `/_stcore/health`, `X-API-Key` enforcement (`401`), `POST /jobs` with supplied requirements (`201`), persistence across `db`/`api` restarts, and `DELETE /jobs/{id}` (`204`).
 - **Status note**: Live `docker compose up --build` smoke test was stopped mid-download during `pip install` (`~45–75 kB/s` link) at user stop request; Compose config, `pip-audit`, `ruff`, `pytest`, and `eval` all pass locally.
 
+## [Phase 7.6 & 7.7] - Postgres Startup Migration Fix & Verified Compose Smoke Test
+### Changed
+- **`src/storage/database.py` & `alembic/env.py`**: Fixed `init_db()` passing `str(target.url)` (which masks the password as `***`) to Alembic by passing `target.url.render_as_string(hide_password=False)` via `cfg.attributes["connection_url"]`, and guarded `fileConfig` in `alembic/env.py` so existing JSON logging handlers are preserved.
+- **`docs/SMOKE_TEST.md`**: Recorded full two-pass passing Docker Compose smoke test output (`db` + `api` + `ui`, `X-API-Key` enforcement, Alembic PostgreSQL migration, restart persistence, `down`/`up` volume persistence, and `DELETE /jobs/{id}`).
+
+### Why
+Resolved a silent password-masking bug when `uvicorn` ran programmatic Alembic migrations against PostgreSQL and verified the entire containerized stack end-to-end.
+
+
 
 
 

@@ -1,3 +1,4 @@
+import logging
 import os
 from logging.config import fileConfig
 
@@ -8,13 +9,16 @@ from src.storage.database import DATABASE_URL, Base
 
 config = context.config
 
-if config.config_file_name is not None:
+if config.config_file_name is not None and not logging.getLogger().handlers:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
 
 
 def _resolve_url() -> str:
+    attr_url = config.attributes.get("connection_url")
+    if attr_url:
+        return attr_url
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return configured

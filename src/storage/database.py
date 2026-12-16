@@ -139,7 +139,7 @@ def run_migrations(url: Optional[str] = None) -> None:
     cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(PROJECT_ROOT / "alembic"))
     if url:
-        cfg.set_main_option("sqlalchemy.url", url)
+        cfg.attributes["connection_url"] = url
     command.upgrade(cfg, "head")
 
 
@@ -150,4 +150,4 @@ def init_db(bind=None) -> None:
     if target.dialect.name == "sqlite":
         Base.metadata.create_all(target)
     else:
-        run_migrations(str(target.url))
+        run_migrations(target.url.render_as_string(hide_password=False))
