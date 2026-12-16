@@ -51,6 +51,17 @@ Allows reproducible weight/job sweeps on the warm cache without editing code and
 ### Why
 Verifies generalization across three distinct technical roles (Backend, Data Science/ML, DevOps) without overfitting to Job 1, and records reproducible baseline metrics prior to Phase 7 deployment.
 
+## [Phase 7.1] - Database Hardening & Alembic Migrations
+### Changed
+- **`src/storage/database.py`**: Enabled `PRAGMA foreign_keys=ON` on SQLite connections, switched default `DATABASE_URL` to an absolute path under `PROJECT_ROOT`, added `scores` cascade on `Candidate`, added `run_migrations()`, and logged database dialect at init (without secrets).
+- **`alembic.ini`, `alembic/env.py`, `alembic/versions/de42497540ba_initial_schema.py`**: Initialized Alembic with initial schema migration and PostgreSQL-guarded `CREATE EXTENSION IF NOT EXISTS vector`.
+- **`requirements.txt` & `requirements-dev.txt`**: Added `alembic` and `psycopg[binary]` to runtime requirements; separated `pytest`, `httpx`, `ruff`, and `pip-audit` into `requirements-dev.txt`.
+- **`tests/test_storage.py`**: Added tests for absolute default SQLite path, `PRAGMA foreign_keys=ON` enforcement + ORM cascade deletes, and Alembic upgrade on empty SQLite.
+
+### Why
+Prevents silent foreign-key orphans on SQLite, stops relative-path DB splits when launched from different working directories, and prepares PostgreSQL + `pgvector` migrations for containerized deployment.
+
+
 
 
 

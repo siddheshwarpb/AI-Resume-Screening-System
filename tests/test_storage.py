@@ -1,4 +1,23 @@
+from pathlib import Path
+
+import pytest
+from sqlalchemy import inspect, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import sessionmaker
+
+from src.schemas.job import JobRequirements
+from src.schemas.resume import CandidateProfile
 from src.storage.cache import cache_get, cache_set, cached_embedder
+from src.storage.database import (
+    DEFAULT_SQLITE_PATH,
+    Candidate,
+    CandidateScore,
+    Job,
+    Resume,
+    ScreeningRun,
+    make_engine,
+    run_migrations,
+)
 
 
 def test_cache_roundtrip_and_overwrite(db):
@@ -39,3 +58,65 @@ def test_cache_is_separate_per_model(db):
     cached_embedder(db, fake, "m1")(["aa"])
     cached_embedder(db, fake, "m2")(["aa"])
     assert len(calls) == 2
+
+
+def test_default_sqlite_path_is_absolute():
+    assert DEFAULT_SQLITE_PATH.is_absolute()
+    assert DEFAULT_SQLITE_PATH.name == "resume_screening.db"
+
+
+def test_sqlite_foreign_keys_enforced_and_cascade_delete(db):
+    # Raw insert with nonexistent job_id must fail when PRAGMA foreign_keys=ON is active.
+    with pytest.raises(IntegrityError):
+        db.execute(
+            text(
+                "INSERT INTO candidates (job_id, label, status, profile_json) "
+                "VALUES (9999, 'Candidate #A101', 'New', '{}')"
+            )
+        )
+        db.flush()
+    db.rollback()
+
+    # ORM delete of Job removes dependents cleanly without FK errors.
+    job = Job(
+        role_title="Backend",
+        jd_text="Python backend engineer",
+        requirements_json=JobRequirements(role_title="Backend").model_dump_json(),
+    )
+    cand = Candidate(label="Candidate #A101", profile_json=CandidateProfile().model_dump_json())
+    cand.resumes.append(Resume(job_id=1, filename="a.txt", sha256="abc", safe_text="text"))
+    job.candidates.append(cand)
+    db.add(job)
+    db.flush()
+    cand.resumes[0].job_id = job.id
+    run = ScreeningRun(job_id=job.id, requirements_json=job.requirements_json)
+    db.add(run)
+    db.flush()
+    db.add(
+        CandidateScore(
+            run_id=run.id,
+            candidate_id=cand.id,
+            rank=1,
+            total_score=80.0,
+            fit_tier="Strong Match",
+            breakdown_json="{}",
+            explanation_json="{}",
+        )
+    )
+    db.commit()
+
+    db.delete(job)
+    db.commit()
+    assert db.query(Candidate).count() == 0
+    assert db.query(Resume).count() == 0
+    assert db.query(ScreeningRun).count() == 0
+    assert db.query(CandidateScore).count() == 0
+
+
+def test_alembic_migrations_upgrade_empty_sqlite(tmp_path: Path):
+    db_file = tmp_path / "migrated.db"
+    url = f"sqlite:///{db_file}"
+    run_migrations(url)
+    eng = make_engine(url)
+    tables = set(inspect(eng).get_table_names())
+    assert {"jobs", "candidates", "resumes", "screening_runs", "candidate_scores", "recruiter_notes", "cache_entries"} <= tables

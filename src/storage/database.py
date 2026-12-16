@@ -1,15 +1,21 @@
 """Database models and sessions. SQLite for development; set DATABASE_URL for PostgreSQL."""
+import logging
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional
 
 from dotenv import load_dotenv
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, create_engine
+from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 load_dotenv()
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///resume_screening.db")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SQLITE_PATH = PROJECT_ROOT / "resume_screening.db"
+DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DEFAULT_SQLITE_PATH}"
+
+logger = logging.getLogger(__name__)
 
 
 def _now() -> datetime:
@@ -42,6 +48,7 @@ class Candidate(Base):
     job: Mapped[Job] = relationship(back_populates="candidates")
     resumes: Mapped[list["Resume"]] = relationship(back_populates="candidate", cascade="all, delete-orphan")
     notes: Mapped[list["RecruiterNote"]] = relationship(cascade="all, delete-orphan")
+    scores: Mapped[list["CandidateScore"]] = relationship(back_populates="candidate", cascade="all, delete-orphan")
 
 
 class Resume(Base):
@@ -79,7 +86,7 @@ class CandidateScore(Base):
     breakdown_json: Mapped[str] = mapped_column(Text)         # MatchBreakdown
     explanation_json: Mapped[str] = mapped_column(Text)       # CandidateExplanation
     run: Mapped[ScreeningRun] = relationship(back_populates="scores")
-    candidate: Mapped[Candidate] = relationship()
+    candidate: Mapped[Candidate] = relationship(back_populates="scores")
 
 
 class RecruiterNote(Base):
@@ -106,13 +113,37 @@ def make_engine(url: Optional[str] = None):
         kwargs["connect_args"] = {"check_same_thread": False}   # the API serves from several threads
         if url in ("sqlite://", "sqlite:///") or ":memory:" in url:
             kwargs["poolclass"] = StaticPool                    # in-memory DB: share one connection
-    return create_engine(url, **kwargs)
+    eng = create_engine(url, **kwargs)
+    if eng.dialect.name == "sqlite":
+        @event.listens_for(eng, "connect")
+        def _set_sqlite_pragma(dbapi_connection, _connection_record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
+    return eng
 
 
 engine = make_engine()
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
+def run_migrations(url: Optional[str] = None) -> None:
+    """Apply Alembic migrations up to head for the given database URL."""
+    from alembic import command
+    from alembic.config import Config
+
+    cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(PROJECT_ROOT / "alembic"))
+    if url:
+        cfg.set_main_option("sqlalchemy.url", url)
+    command.upgrade(cfg, "head")
+
+
 def init_db(bind=None) -> None:
-    """Create any missing tables. Fine for development; production needs real migrations (Alembic)."""
-    Base.metadata.create_all(bind or engine)
+    """Ensure schema exists: create_all for SQLite dev/tests, Alembic migrations for Postgres."""
+    target = bind or engine
+    logger.info("database_init dialect=%s", target.dialect.name)
+    if target.dialect.name == "sqlite":
+        Base.metadata.create_all(target)
+    else:
+        run_migrations(str(target.url))
