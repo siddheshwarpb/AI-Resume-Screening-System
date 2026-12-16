@@ -26,7 +26,11 @@ def make_services(calls: dict) -> Services:
 
     def extract(f: IngestedFile) -> ProcessedResume:
         name, email, skills, experienced = PEOPLE[f.filename]
-        exp = [work("Dev", "2018-01", "2023-12", skills=["Python"])] if experienced else []
+        exp = (
+            [work("Dev", "2018-01", "2023-12", skills=["Python"], desc="Built APIs in Python")]
+            if experienced
+            else []
+        )
         p = profile(skills, experience=exp)
         p.contact = ContactInfo(full_name=name, email=email)
         return ProcessedResume(f.filename, f.sha256, p, redact_pii(f.text, p.contact))

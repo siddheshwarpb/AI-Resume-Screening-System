@@ -11,7 +11,8 @@ from src.schemas.resume import CandidateProfile
 
 MUST_WEIGHT = 0.75
 NICE_WEIGHT = 0.25
-CREDIT_EXACT = 1.0       # candidate lists the skill (or an alias of it)
+CREDIT_EXACT = 1.0       # skill in profile and corroborated in experience/text
+CREDIT_UNVERIFIED = 0.35 # skill in profile without supporting mention in text
 CREDIT_PARENT = 0.8      # candidate lists a skill that implies it (FastAPI -> Python)
 CREDIT_TEXT = 0.7        # skill appears in their job descriptions but not their skill list
 SIMILAR_THRESHOLD = 88   # fuzzy cutoff for skills the taxonomy has never seen
@@ -58,13 +59,23 @@ class SkillContext:
         canon = [s.canonical_name for s in profile.skills if s.canonical_name]
         self._implied = {_k(x) for x in tx.implied_skills(canon)}
         self._raw = [_k(s.name) for s in profile.skills]
+        self._raw_by_key: dict[str, list[str]] = {}
+        for s in profile.skills:
+            k = _k(s.canonical_name or s.name)
+            self._raw_by_key.setdefault(k, []).append(s.name)
         self._text = candidate_text(profile)
+
+    def _has_evidence(self, name: str, canonical: Optional[str], key: str) -> bool:
+        candidates = [n for n in (name, canonical, *self._raw_by_key.get(key, [])) if n]
+        return any(mentioned(n, self._text) for n in candidates)
 
     def credit(self, name: str, canonical: Optional[str] = None) -> tuple[float, str]:
         """Return (credit, method) for one required skill."""
         key = _k(canonical or name)
         if key in self._direct:
-            return CREDIT_EXACT, "exact"
+            if self._has_evidence(name, canonical, key):
+                return CREDIT_EXACT, "exact"
+            return CREDIT_UNVERIFIED, "unverified_list"
         if key in self._implied:
             return CREDIT_PARENT, "parent"
         if any(mentioned(n, self._text) for n in (name, canonical) if n):

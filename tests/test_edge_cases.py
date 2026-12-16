@@ -16,8 +16,11 @@ def test_empty_candidate_scores_zero():
 
 
 def test_perfect_candidate_scores_100():
-    p = profile(["Python"], experience=[work("Dev", "2018-01", "2023-12", skills=["Python"])],
-                education=[edu(DegreeLevel.BACHELORS, "Computer Science")])
+    p = profile(
+        ["Python"],
+        experience=[work("Dev", "2018-01", "2023-12", skills=["Python"], desc="Built Python services")],
+        education=[edu(DegreeLevel.BACHELORS, "Computer Science")],
+    )
     s = score_candidate(requirements(), p, "Python developer", "Python developer", 100.0, TODAY)
     assert s.total_score == 100.0
     assert s.fit_tier == FitTier.STRONG

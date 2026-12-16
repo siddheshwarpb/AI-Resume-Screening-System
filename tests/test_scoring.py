@@ -52,7 +52,11 @@ def work(title, start, end, skills=(), desc=""):
 
 # ---------- 4.1 skills ----------
 def test_skill_tiers():
-    r = match_skills(job(must=["Python", "Kubernetes", "COBOL"]), profile(["FastAPI", "K8s"]))
+    p = profile(
+        ["FastAPI", "K8s"],
+        experience=[work("Backend Eng", "2020-01", "2021-01", desc="Deployed containers on K8s")],
+    )
+    r = match_skills(job(must=["Python", "Kubernetes", "COBOL"]), p)
     credits = {d.name: (d.credit, d.method) for d in r.details}
     assert credits["Python"] == (0.8, "parent")
     assert credits["Kubernetes"] == (1.0, "exact")
@@ -68,7 +72,8 @@ def test_skill_mentioned_in_text():
 
 
 def test_must_and_nice_weighting():
-    assert match_skills(job(must=["Python"], nice=["Kafka"]), profile(["Python"])).score == 75.0
+    p = profile(["Python"], experience=[work("Dev", "2020-01", "2021-01", desc="Built Python APIs")])
+    assert match_skills(job(must=["Python"], nice=["Kafka"]), p).score == 75.0
 
 
 def test_java_is_not_javascript():

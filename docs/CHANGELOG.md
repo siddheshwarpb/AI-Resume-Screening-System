@@ -13,3 +13,16 @@ All notable changes for Phase 6 and Phase 7 are documented here with what change
 
 ### Why
 Cached extractions froze `total_experience_years` at wall-clock `date.today()` (Dec 2026 vs `EVAL_TODAY` June 2026, adding ~+0.5 years), and `job1_senior_backend/labels.json` used exclusive month differences while all unit tests and `compute_total_experience_years()` use inclusive whole-month counting. Computing years at scoring time keeps cached profiles valid across calendar changes and lowered benchmark experience MAE to `0.019` years.
+
+## [Phase 6.B] - Ingestion, Sanitizer, Skill Corroboration Tests & Housekeeping
+### Changed
+- **`src/scoring/skill_matcher.py`**: Committed the skill corroboration rule (`CREDIT_UNVERIFIED = 0.35`, `_has_evidence`) so skills listed without supporting evidence in experience/summary/certifications cannot receive full credit.
+- **`tests/test_scoring.py`, `tests/test_edge_cases.py`, `tests/test_api.py`**: Updated synthetic test candidate fixtures to include corroborating experience descriptions where full `1.0` skill credit is expected (fixing the 4 failures caused by the new corroboration check).
+- **`tests/test_skill_matcher.py`**: Added a dedicated regression test verifying that keyword-stuffed profiles score clearly below corroborated profiles.
+- **`tests/test_ingestion.py` & `tests/test_ingest_sanitizer.py`**: Added tests for content-based `detect_type`, PDF/DOCX parsing, OCR fallback and failure isolation, batch limits, duplicate handling, ZIP path-traversal/zip-bomb/nested-ZIP guards, zero-width cleanup, prompt-injection stripping without false positives, and PII redaction round-trips.
+- **`src/ingestion/pdf_parser.py` & `scripts/make_fixtures.py`**: Switched `import fitz` to `import pymupdf as fitz` to remove the `FutureWarning`.
+- **`requirements.txt` & `.gitignore`**: Removed unused `pdf2image` dependency (Poppler no longer needed) and ensured `.gitignore` covers `eval/eval_cache.db`, `eval/report_*.json`, `eval/private/`, `samples/`, `.ruff_cache/`, and SQLite journal/WAL files.
+
+### Why
+Prevents keyword stuffing in skills sections, closes test coverage gaps for Phase 2 ingestion/security and Phase 6 skill corroboration, eliminates PyMuPDF deprecation warnings, and removes the unused `pdf2image`/Poppler dependency.
+

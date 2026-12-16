@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import logging
 from typing import Callable
 
-import fitz  # PyMuPDF
+import pymupdf as fitz  # PyMuPDF
 
 logger = logging.getLogger(__name__)
 
