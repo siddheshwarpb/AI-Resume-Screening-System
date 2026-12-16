@@ -71,6 +71,16 @@ Prevents silent foreign-key orphans on SQLite, stops relative-path DB splits whe
 ### Why
 Provides reproducible multi-service deployment without baking secrets or System/Poppler bloat into container images, and ensures unauthenticated production starts fail closed.
 
+## [Phase 7.3] - GitHub Actions CI & Ruff Configuration
+### Changed
+- **`pyproject.toml`**: Added `ruff` lint (`E`, `F`, `I`, `B`, `UP`) and formatting config.
+- **`.github/workflows/ci.yml`**: Added CI workflow running `ruff check .`, `ruff format --check .`, `pytest -q` (Python `3.12` & `3.13` matrix, no API key required), `docker compose config -q`, and `docker build`.
+- **`.github/workflows/eval.yml`**: Added manual `workflow_dispatch` evaluation workflow uploading `eval/report_ci.json`.
+
+### Why
+Automates lint, formatting, unit/integration tests, and Docker build verification on every push and PR to `main`, while keeping paid evaluation runs strictly manual.
+
+
 
 
 
