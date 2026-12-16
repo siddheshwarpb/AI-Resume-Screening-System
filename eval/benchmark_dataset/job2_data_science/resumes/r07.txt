@@ -1,0 +1,16 @@
+Sofia Alvarez
+sofia.alvarez@example.com | +1 555 020 0107
+
+SUMMARY
+Business intelligence analyst translating operational metrics into executive dashboards.
+
+EXPERIENCE
+Senior BI Analyst, CommerceHub (Mar 2021 - Present)
+- Built revenue and funnel dashboards in Tableau and Power BI backed by SQL data marts.
+- Defined cohort KPIs and automated weekly Excel financial reporting for finance leadership.
+
+Data Analyst, MetroBank (Sep 2019 - Feb 2021)
+- Queried SQL databases to audit branch performance and prepare quarterly slide decks.
+
+EDUCATION
+B.S. Economics, 2019

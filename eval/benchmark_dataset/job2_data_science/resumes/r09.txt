@@ -1,0 +1,18 @@
+Nadia Hassan
+nadia.hassan@example.com | +1 555 020 0109
+
+SUMMARY
+Data scientist with production Python, NLP, and Docker experience across fintech and healthtech.
+
+EXPERIENCE
+Lead Data Scientist, CarePredict (Jan 2024 - Present)
+- Built clinical NLP extraction models in Python and PyTorch; packaged services with Docker on AWS.
+
+ML Consultant, QuantBridge (Jan 2022 - Mar 2024)
+- Developed scikit-learn and Pandas credit scoring pipelines with SQL feature stores and A/B testing.
+
+Data Scientist, NovaHealth (Jan 2019 - Dec 2020)
+- Implemented patient readmission classifiers in Python and scikit-learn; queried SQL Server warehouses.
+
+EDUCATION
+M.S. Data Science, 2018

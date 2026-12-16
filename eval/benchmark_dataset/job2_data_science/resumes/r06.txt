@@ -1,0 +1,15 @@
+Kevin Patel
+kevin.patel@example.com
+
+SKILLS (Expert)
+Python, PyTorch, TensorFlow, scikit-learn, Pandas, NumPy, SQL, Docker, Kubernetes, AWS, GCP, NLP, Apache Spark, CI/CD, Statistical Modeling, A/B Testing, MLOps
+
+EXPERIENCE
+IT Support Associate, WebShop (Dec 2025 - Present)
+- Resolved customer support tickets and updated Shopify product descriptions.
+
+Web Operations Intern, WebShop (May 2025 - Dec 2025)
+- Updated HTML landing pages and exported weekly CSV sales sheets in Excel.
+
+EDUCATION
+B.A. Media Studies, 2025

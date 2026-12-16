@@ -1,0 +1,16 @@
+Omar Farooq
+omar.farooq@example.com | +1 555 030 0107
+
+SUMMARY
+IT helpdesk and endpoint support specialist keeping corporate workstations and SaaS access running smoothly.
+
+EXPERIENCE
+Senior IT Support Specialist, FinServe (Jan 2020 - Present)
+- Managed macOS/Windows laptop imaging, Okta SSO onboarding, VPN tickets, and basic Linux workstation troubleshooting.
+- Handled Jira IT service desk escalations and hardware asset tracking.
+
+Helpdesk Technician, MetroOffice (Jul 2018 - Dec 2019)
+- Troubleshot printers, Wi-Fi access points, and user email accounts.
+
+EDUCATION
+B.S. Information Technology, 2018

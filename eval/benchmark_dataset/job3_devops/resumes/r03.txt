@@ -1,0 +1,17 @@
+Arjun Mehta
+arjun.mehta@example.com | +1 555 030 0103
+
+SKILLS TABLE
+Platform  | k8s, hashicorp terraform, dockerfile, amazon web services, ubuntu
+Delivery  | cicd, golang, psql, Prometheus, Grafana
+
+EXPERIENCE
+DevOps Engineer, CloudPort (Jan 2021 - Current)
+- Provisioned amazon web services VPCs and k8s clusters using hashicorp terraform and dockerfile builds.
+- Maintained cicd pipelines, ubuntu server fleets, psql backups, and golang deployment tooling.
+
+Site Reliability Engineer, PeakStack (2019 - 2020)
+- Operated k8s workloads, cicd workflows, and Prometheus monitoring on ubuntu.
+
+EDUCATION
+B.E. Information Technology, 2018

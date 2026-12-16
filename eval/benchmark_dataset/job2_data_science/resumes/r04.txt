@@ -1,0 +1,16 @@
+Daniel Brooks
+daniel.brooks@example.com | +1 555 020 0104
+
+SUMMARY
+Quantitative statistician with 7+ years of predictive modeling and clinical trial analysis.
+
+EXPERIENCE
+Senior Statistician, BioMetrics Corp (Apr 2020 - Present)
+- Built survival analysis and generalized linear models in R, SAS, and MATLAB; queried patient cohorts in SQL.
+- Designed randomized controlled experiments and Bayesian A/B tests for regulatory submissions.
+
+Statistical Analyst, ActuaryFirst (Aug 2018 - Mar 2020)
+- Developed actuarial loss models using SAS, SPSS, and SQL stored procedures.
+
+EDUCATION
+M.S. Applied Statistics, 2018

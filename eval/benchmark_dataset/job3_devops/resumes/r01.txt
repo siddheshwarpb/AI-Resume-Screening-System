@@ -1,0 +1,17 @@
+Samuel Rivera
+samuel.rivera@example.com | +1 555 030 0101
+
+SUMMARY
+Senior DevOps engineer building resilient AWS, Kubernetes, and Terraform platforms.
+
+EXPERIENCE
+Senior DevOps Engineer, ScalePay (Feb 2020 - Present)
+- Operated multi-region EKS Kubernetes clusters on AWS provisioned with Terraform and Helm.
+- Built GitHub Actions CI/CD pipelines with Docker image scanning; automated runbooks in Python.
+- Managed Linux hosts, PostgreSQL RDS failover, Prometheus/Grafana alerting, and SOC2 infrastructure controls.
+
+Cloud Infrastructure Engineer, NetWave (Jun 2018 - Jan 2020)
+- Automated EC2 and VPC environments with Terraform, Docker, and Linux shell/Python scripts.
+
+EDUCATION
+B.S. Computer Science, 2018

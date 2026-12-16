@@ -26,3 +26,12 @@ Cached extractions froze `total_experience_years` at wall-clock `date.today()` (
 ### Why
 Prevents keyword stuffing in skills sections, closes test coverage gaps for Phase 2 ingestion/security and Phase 6 skill corroboration, eliminates PyMuPDF deprecation warnings, and removes the unused `pdf2image`/Poppler dependency.
 
+## [Phase 6.C] - Out-of-Sample Benchmark Jobs 2 and 3 (Unlabeled)
+### Changed
+- **`eval/benchmark_dataset/job2_data_science/`**: Added Senior Data Scientist / ML Engineer JD, 10 synthetic fictional resumes (`r01.txt`..`r10.txt`) covering all 10 diagnostic probes (ideal, over-qualified, taxonomy aliases + table layout, different stack, adjacent data-engineering stack, keyword stuffer, BI analyst, unrelated designer, overlapping jobs + gap, prompt injection), computed `years` facts, and `labels.json` with `relevance: null` awaiting owner labeling.
+- **`eval/benchmark_dataset/job3_devops/`**: Added Senior DevOps / Cloud Infrastructure Engineer JD, 10 synthetic fictional resumes (`r01.txt`..`r10.txt`) covering the same 10 diagnostic probes, computed `years` facts, and `labels.json` with `relevance: null` awaiting owner labeling.
+
+### Why
+Provides two unseen, non-backend benchmark roles so weight and embedding calibration can be evaluated out-of-sample without overfitting to Job 1.
+
+

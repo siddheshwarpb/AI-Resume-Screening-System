@@ -1,0 +1,19 @@
+Dr. Marcus Chen
+marcus.chen@example.com | +1 555 020 0102
+
+SUMMARY
+Staff ML Architect leading organization-wide deep learning platforms, LLM/NLP systems, and MLOps infrastructure.
+
+EXPERIENCE
+Principal ML Engineer, HyperScale AI (Mar 2018 - Present)
+- Architected multi-tenant PyTorch and TensorFlow training platforms on AWS and Kubernetes with Docker.
+- Directed 18 ML engineers building NLP search ranking, statistical experimentation, and real-time Spark feature stores.
+
+Lead Data Scientist, CoreAnalytics (Jun 2014 - Feb 2018)
+- Built Python, scikit-learn, and SQL pricing models; standardized CI/CD model validation gates.
+
+Machine Learning Researcher, SignalLab (Sep 2011 - May 2014)
+- Developed deep learning computer vision and statistical inference models in Python.
+
+EDUCATION
+Ph.D. Machine Learning, 2011

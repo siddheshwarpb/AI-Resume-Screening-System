@@ -1,0 +1,17 @@
+Elena Vance
+elena.vance@example.com | +1 555 020 0101
+
+SUMMARY
+Senior ML engineer specializing in predictive modeling, NLP pipelines, and production deployment.
+
+EXPERIENCE
+Senior Machine Learning Engineer, FinPulse (Jan 2021 - Present)
+- Built fraud and churn models in Python using PyTorch, scikit-learn, and Pandas; lifted recall by 18%.
+- Wrote complex feature pipelines in SQL and PostgreSQL; ran statistical A/B experiments for model rollouts.
+- Packaged inference APIs with Docker on AWS and automated retraining via CI/CD; shipped transformer NLP classifiers.
+
+Data Scientist, RetailIQ (Jul 2019 - Dec 2020)
+- Trained demand-forecasting models in scikit-learn and PyTorch; processed daily events with Apache Spark.
+
+EDUCATION
+M.S. Computer Science, 2019

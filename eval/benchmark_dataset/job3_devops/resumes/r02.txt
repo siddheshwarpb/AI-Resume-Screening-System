@@ -1,0 +1,19 @@
+Catherine Zhao
+catherine.zhao@example.com | +1 555 030 0102
+
+SUMMARY
+Principal SRE and Cloud Platform Architect leading global infrastructure, reliability, and security automation.
+
+EXPERIENCE
+Principal Cloud Architect, OrbitCloud (Apr 2017 - Present)
+- Directed 25-engineer SRE org managing federated Kubernetes across AWS and GCP via reusable Terraform modules.
+- Built Go operators, zero-trust Linux hardening, Docker supply-chain signing, CI/CD governance, and SOC2 audits.
+
+Staff Site Reliability Engineer, CoreGrid (Jul 2013 - Mar 2017)
+- Scaled Linux fleets, Prometheus/Grafana observability, and PostgreSQL HA clusters for 99.99% uptime.
+
+Systems Engineer, DataVault (Jun 2010 - Jun 2013)
+- Managed Linux infrastructure, automated deployments, and disaster-recovery drills.
+
+EDUCATION
+M.S. Distributed Systems, 2010

@@ -1,0 +1,9 @@
+Senior Data Scientist / ML Engineer
+
+We are hiring a Senior Data Scientist / ML Engineer to build, evaluate, and ship production machine learning models.
+
+Must have: 4+ years of professional Data Science or ML engineering experience; strong Python; PyTorch or TensorFlow; SQL; scikit-learn, Pandas, and statistical modeling / A/B testing; containerizing and deploying ML services with Docker.
+Nice to have: NLP, Apache Spark, AWS or GCP, Kubernetes, CI/CD pipelines.
+Education: Master's or Bachelor's degree in Computer Science, Statistics, Mathematics, or a related field.
+
+Responsibilities: train and evaluate predictive and NLP models, build reproducible feature pipelines in SQL and Python, deploy and monitor models in production, and partner with product teams on experimentation.

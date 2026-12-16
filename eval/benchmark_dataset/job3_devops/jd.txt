@@ -1,0 +1,9 @@
+Senior DevOps / Cloud Infrastructure Engineer
+
+We are hiring a Senior DevOps / Cloud Infrastructure Engineer to own our Kubernetes platform, Terraform infrastructure, and delivery pipelines.
+
+Must have: 5+ years of DevOps, SRE, or cloud infrastructure experience; Kubernetes; Terraform (Infrastructure as Code); CI/CD pipelines; Docker; AWS or GCP; Linux system administration.
+Nice to have: Python or Go automation scripting, Prometheus/Grafana observability, Helm, PostgreSQL, SOC2 security compliance.
+Education: Bachelor's degree in Computer Science, Information Technology, or an engineering discipline.
+
+Responsibilities: operate multi-region Kubernetes clusters, codify cloud infrastructure with Terraform, build reliable CI/CD pipelines, and drive monitoring, alerting, and incident response.

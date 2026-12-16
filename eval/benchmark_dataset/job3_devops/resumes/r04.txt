@@ -1,0 +1,16 @@
+Gregory Novak
+gregory.novak@example.com | +1 555 030 0104
+
+SUMMARY
+Enterprise systems administrator specializing in Windows Server, Active Directory, and PowerShell automation.
+
+EXPERIENCE
+Senior Systems Administrator, OmniCorp (May 2019 - Present)
+- Managed 400+ Windows Server VMs on Azure, Active Directory group policies, IIS, and PowerShell DSC scripts.
+- Automated configuration management with Chef and maintained enterprise VMware clusters.
+
+Systems Administrator, RegionalHealth (Jan 2017 - Apr 2019)
+- Administered Windows Exchange, SQL Server patches, and PowerShell backup jobs.
+
+EDUCATION
+B.S. Information Systems, 2016

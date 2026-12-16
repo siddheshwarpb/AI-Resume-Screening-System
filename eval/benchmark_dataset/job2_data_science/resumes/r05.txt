@@ -1,0 +1,15 @@
+Hannah Kim
+hannah.kim@example.com | +1 555 020 0105
+
+SUMMARY
+Senior data engineer focused on distributed ingestion, warehouse modeling, and containerized batch platforms.
+
+EXPERIENCE
+Senior Data Engineer, StreamCore (May 2021 - Present)
+I design and operate high-throughput data pipelines using Python, Apache Spark, Kafka, and PostgreSQL on AWS. I containerize batch jobs with Docker, manage deployments via CI/CD pipelines, and optimize analytical SQL queries across multi-terabyte tables for downstream analytics teams.
+
+Data Engineer, CloudLedger (Jan 2019 - Apr 2021)
+Built ETL workflows in Python, SQL, and Spark; migrated legacy Oracle warehouses to AWS Redshift.
+
+EDUCATION
+B.S. Computer Engineering, 2018

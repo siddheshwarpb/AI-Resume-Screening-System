@@ -1,0 +1,17 @@
+Priya Nair
+priya.nair@example.com | +1 555 020 0103
+
+SKILLS TABLE
+Core ML   | py3, tf, sklearn, Pandas, dl, NLP
+Data/Ops  | postgres, SQL, Docker, k8s, gcp, cicd
+
+EXPERIENCE
+ML Engineer, InsightGrid (Feb 2022 - Current)
+- Trained tf and sklearn credit-risk models in py3; authored postgres feature queries and Pandas transforms.
+- Deployed containerized inference microservices via Docker and k8s on gcp with automated cicd pipelines.
+
+Junior Data Scientist, MetricFlow (2020 - 2021)
+- Built statistical A/B testing frameworks and dl text classifiers using py3 and tf.
+
+EDUCATION
+B.Tech Mathematics and Computing, 2019

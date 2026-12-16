@@ -1,0 +1,15 @@
+Claire Dubois
+claire.dubois@example.com | +1 555 030 0105
+
+SUMMARY
+Senior backend software engineer experienced in containerized APIs, AWS deployment, and Linux production debugging.
+
+EXPERIENCE
+Senior Backend Engineer, SwiftRoute (Aug 2020 - Present)
+I build and maintain Go and Python microservices packaged with Docker and deployed to AWS ECS with PostgreSQL RDS. I own GitLab CI/CD pipelines, Linux container profiling, and production on-call rotations, though our infrastructure provisioning is handled by a separate platform team.
+
+Software Engineer, PayLink (Mar 2018 - Jul 2020)
+Developed Python REST APIs, Docker Compose test environments, and automated CI/CD integration suites on Linux.
+
+EDUCATION
+B.S. Software Engineering, 2017

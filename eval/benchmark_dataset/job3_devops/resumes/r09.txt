@@ -1,0 +1,18 @@
+Victor Kalu
+victor.kalu@example.com | +1 555 030 0109
+
+SUMMARY
+Cloud and DevOps engineer with hands-on Kubernetes, Terraform, and CI/CD automation experience.
+
+EXPERIENCE
+Senior DevOps Engineer, HarborTech (Jun 2023 - Present)
+- Built GCP GKE Kubernetes clusters with Terraform, Docker, and GitHub Actions CI/CD on Linux.
+
+Cloud Engineer, SkyBridge (Jun 2021 - Aug 2023)
+- Migrated legacy VMs to AWS using Terraform, Docker, Python scripts, and Prometheus monitoring.
+
+Linux Systems Engineer, DataPort (Jun 2018 - May 2020)
+- Administered Ubuntu production servers, Jenkins CI/CD jobs, and PostgreSQL backups.
+
+EDUCATION
+B.Eng. Computer Engineering, 2018

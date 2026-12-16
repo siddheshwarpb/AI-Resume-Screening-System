@@ -1,0 +1,15 @@
+Derek Shaw
+derek.shaw@example.com
+
+SKILLS (Expert)
+Kubernetes, Terraform, Docker, AWS, GCP, CI/CD, Linux, Helm, Prometheus, Grafana, Python, Go, PostgreSQL, SOC2, Ansible
+
+EXPERIENCE
+Manual QA Tester, AppCraft (Dec 2025 - Present)
+- Executed manual mobile UI test checklists and filed bug screenshots in Jira.
+
+Retail Sales Associate, TechMart (Jun 2025 - Dec 2025)
+- Assisted store customers with laptop purchases and inventory restocking.
+
+EDUCATION
+Associate Degree in General Studies, 2025
