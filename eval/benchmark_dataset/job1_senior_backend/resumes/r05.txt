@@ -1,0 +1,15 @@
+Jordan Lee
+jordan.lee@example.com
+
+SKILLS (all expert level)
+Python, FastAPI, Django, Flask, PostgreSQL, MySQL, MongoDB, Redis, Kafka, Docker, Kubernetes, AWS, GCP, Azure, Terraform, CI/CD, PCI-DSS, Microservices, GraphQL, React, Machine Learning
+
+EXPERIENCE
+Junior Web Developer, PixelHub (Dec 2025 - Present)
+- Fixed bugs in WordPress themes and updated landing pages.
+
+Frontend Intern, PixelHub (Jun 2025 - Dec 2025)
+- Assisted with HTML and CSS changes.
+
+EDUCATION
+Diploma in Web Design, 2025

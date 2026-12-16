@@ -1,0 +1,13 @@
+Priya Nair
+priya.nair@example.com
+
+EXPERIENCE
+Backend Developer, Techwave (Jan 2022 - Present)
+- Python and Django REST Framework APIs for a logistics platform; PostgreSQL schema design and query optimisation.
+- Docker containers deployed on AWS ECS; Jenkins CI pipelines.
+
+Software Developer, Infobyte (Sep 2020 - Dec 2021)
+- Python scripts and REST endpoints for an inventory system; MySQL.
+
+EDUCATION
+B.E. Information Technology, 2020

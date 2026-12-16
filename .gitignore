@@ -26,3 +26,5 @@ samples/
 *.db-journal
 *.db-wal
 *.db-shm
+
+eval/private/

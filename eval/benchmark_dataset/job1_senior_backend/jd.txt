@@ -1,0 +1,9 @@
+Senior Backend Engineer - Payments Platform
+
+We are hiring a Senior Backend Engineer to build and operate our payment-processing services.
+
+Must have: 5+ years of professional backend experience; strong Python; experience building REST APIs with FastAPI or a similar framework; PostgreSQL; Docker; deployment on AWS or a comparable cloud.
+Nice to have: Kubernetes, Redis, Kafka, PCI-DSS exposure, CI/CD pipelines.
+Education: Bachelor's degree in Computer Science or a related field.
+
+Responsibilities: design and scale REST APIs, optimize database queries, own services in production, and mentor junior engineers.

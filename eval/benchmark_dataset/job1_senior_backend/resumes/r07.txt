@@ -1,0 +1,15 @@
+Chen Wei
+chen.wei@example.com
+
+EXPERIENCE
+Staff Engineer, Quantica (Jan 2019 - Present)
+- Led a 12-engineer payments platform team; architected Python/FastAPI services on AWS and Kubernetes handling 5M transactions per day; PostgreSQL and Kafka at scale; PCI-DSS compliance.
+
+Senior Engineer, Finlytics (May 2014 - Dec 2018)
+- Python and Django services, Redis, Docker; introduced CI/CD.
+
+Software Engineer, Datalane (Jun 2012 - Apr 2014)
+- Backend Python development, PostgreSQL.
+
+EDUCATION
+M.Tech Computer Science, 2012

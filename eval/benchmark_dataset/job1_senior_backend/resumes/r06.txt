@@ -1,0 +1,12 @@
+Maya Iyer
+maya.iyer@example.com
+
+EXPERIENCE
+Senior Data Analyst, BrightMart (Jan 2025 - Present)
+- SQL reporting on PostgreSQL; Python (pandas) scripts to automate weekly dashboards; Power BI.
+
+Data Analyst, RetailMetrics (Feb 2020 - Dec 2024)
+- Excel and SQL analysis of sales data; built ETL jobs in Python for the BI team.
+
+EDUCATION
+B.Sc. Statistics, 2019

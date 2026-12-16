@@ -1,0 +1,13 @@
+Ravi Menon
+ravi.menon@example.com
+
+EXPERIENCE
+Software Engineer, CloudNest (Sep 2021 - Present)
+- Wrote py services with FastAPI; Postgres tuning; containerised apps with Docker and deployed to k8s on Amazon Web Services.
+- Message queues with Kafka; set up CI/CD in GitLab.
+
+Associate Engineer, DataForge (Jun 2020 - Aug 2021)
+- Python REST APIs, Postgres, Redis.
+
+EDUCATION
+Bachelor of Engineering, Computer Science, 2020

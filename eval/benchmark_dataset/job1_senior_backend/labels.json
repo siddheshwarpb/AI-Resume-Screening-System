@@ -1,0 +1,45 @@
+{
+  "rubric": "3=fast-track, 2=interview, 1=probably pass, 0=no fit",
+  "resumes": {
+    "r01.txt": {
+      "relevance": 3,
+      "years": 8.83
+    },
+    "r02.txt": {
+      "relevance": 2,
+      "years": 5.67
+    },
+    "r03.txt": {
+      "relevance": 1,
+      "years": 2.92
+    },
+    "r04.txt": {
+      "relevance": 2,
+      "years": 7.75
+    },
+    "r05.txt": {
+      "relevance": 0,
+      "years": 1.0
+    },
+    "r06.txt": {
+      "relevance": 1,
+      "years": 6.25
+    },
+    "r07.txt": {
+      "relevance": 3,
+      "years": 13.83
+    },
+    "r08.txt": {
+      "relevance": 2,
+      "years": 5.92
+    },
+    "r09.txt": {
+      "relevance": 0,
+      "years": 7.67
+    },
+    "r10.txt": {
+      "relevance": 0,
+      "years": 2.08
+    }
+  }
+}

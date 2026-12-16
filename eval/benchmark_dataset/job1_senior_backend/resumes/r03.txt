@@ -1,0 +1,13 @@
+Sam Okafor
+sam.okafor@example.com
+
+EXPERIENCE
+Backend Engineer, Nimbus (Jul 2023 - Present)
+- Built FastAPI microservices and PostgreSQL models for a booking app; Docker; deployed to AWS EC2.
+- Wrote pytest suites; improved endpoint latency with Redis caching.
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, AWS, Redis, Git
+
+EDUCATION
+B.Sc. Computer Science, 2023

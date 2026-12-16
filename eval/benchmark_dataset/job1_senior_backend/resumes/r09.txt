@@ -1,0 +1,12 @@
+Lena Fischer
+lena.fischer@example.com
+
+EXPERIENCE
+Frontend Engineer, UIForge (Oct 2020 - Present)
+- React and TypeScript single-page apps; design systems; Node.js BFF layer with Express; Jest tests; deployed to AWS S3 and CloudFront.
+
+Web Developer, Pixelcraft (Sep 2018 - Sep 2020)
+- JavaScript, HTML, CSS, jQuery.
+
+EDUCATION
+B.A. Interaction Design, 2018

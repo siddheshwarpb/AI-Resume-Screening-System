@@ -1,0 +1,12 @@
+Daniel Weber
+daniel.weber@example.com
+
+EXPERIENCE
+Senior Software Engineer, LedgerWorks (Apr 2024 - Present)
+- Java Spring Boot payment ledger services; PostgreSQL; Docker; AWS ECS; Kafka consumers.
+
+Software Engineer, Orbit Systems (Aug 2018 - Mar 2024)
+- Java and Spring REST APIs for banking clients; Oracle and PostgreSQL; some Python scripting for data migration.
+
+EDUCATION
+M.S. Computer Science, 2018
