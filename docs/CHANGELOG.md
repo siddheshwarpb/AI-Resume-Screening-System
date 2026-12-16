@@ -98,6 +98,14 @@ Automates lint, formatting, unit/integration tests, and Docker build verificatio
 ### Why
 Ensures a new developer or operator can configure, run, test, evaluate, and safely deploy the system in minutes with transparent documentation of Blind Mode and PII boundaries.
 
+## [Phase 7.6] - Requirements Audit, Shared Docker Image & Offline Smoke Script
+### Changed
+- **`requirements.txt`**: Added missing runtime imports `numpy>=2.0` and `scikit-learn>=1.6,<2` discovered via AST import audit; removed `pytest` from runtime requirements (kept in `requirements-dev.txt`, yielding `0` vulnerabilities in `pip-audit -r requirements.txt`).
+- **`Dockerfile` & `docker-compose.yml`**: Enabled BuildKit pip cache mount in `Dockerfile`, shared `ats-resume-screener:latest` across `api` and `ui`, and forwarded `API_KEY`/`APP_ENV` overrides in Compose.
+- **`scripts/smoke_test.py`**: Added `$0`-cost offline Compose smoke-test script verifying `/health`, UI `/_stcore/health`, `X-API-Key` enforcement (`401`), `POST /jobs` with supplied requirements (`201`), persistence across `db`/`api` restarts, and `DELETE /jobs/{id}` (`204`).
+- **Status note**: Live `docker compose up --build` smoke test was stopped mid-download during `pip install` (`~45–75 kB/s` link) at user stop request; Compose config, `pip-audit`, `ruff`, `pytest`, and `eval` all pass locally.
+
+
 
 
 
