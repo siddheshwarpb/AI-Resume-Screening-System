@@ -90,6 +90,15 @@ Automates lint, formatting, unit/integration tests, and Docker build verificatio
 - `pip-audit -r requirements.txt`: Reported `PYSEC-2026-1845` on `pytest 8.4.2` (fix in `9.0.3`; left un-upgraded per policy, dev/test dependency only).
 - Git history secret scan: `.env` has `0` commits in history; the only `"AIza"` match in git history is the scrubbing regex in `src/utils/logging_config.py`.
 
+## [Phase 7.5] - Project & Architecture Documentation
+### Changed
+- **`README.md`**: Added complete setup, prerequisites, `.env` variable table, local & Docker run instructions, testing/eval guides, API endpoint reference with `curl` examples, Blind Screening & compliance notes, data retention/deletion details, and troubleshooting.
+- **`docs/ARCHITECTURE.md`**: Documented the layered codebase architecture and key design decisions.
+
+### Why
+Ensures a new developer or operator can configure, run, test, evaluate, and safely deploy the system in minutes with transparent documentation of Blind Mode and PII boundaries.
+
+
 
 
 
