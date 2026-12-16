@@ -19,7 +19,7 @@ from sqlalchemy.orm import sessionmaker
 
 from eval import metrics
 from src.pipeline import IngestedFile, ProcessedResume, screen
-from src.schemas.job import JobRequirements
+from src.schemas.job import JobRequirements, ScoringWeights
 from src.service import Services, _pack, _unpack   # same cache format as the API
 from src.storage.cache import (PARSER_VERSION, cache_get, cache_set, cached_embedder,
                                extraction_key)
@@ -102,7 +102,8 @@ def numeric_signals(breakdown) -> dict[str, float]:
             if isinstance(v, (int, float)) and not isinstance(v, bool)}
 
 
-def evaluate_job(job: BenchJob, svc: Services, db, today: date) -> dict:
+def evaluate_job(job: BenchJob, svc: Services, db, today: date,
+                 weights: ScoringWeights | None = None) -> dict:
     key = f"{hashlib.sha256(job.jd_text.encode()).hexdigest()}:{PARSER_VERSION}"
     raw = cache_get(db, "jd", key)
     if raw:
@@ -110,6 +111,8 @@ def evaluate_job(job: BenchJob, svc: Services, db, today: date) -> dict:
     else:
         reqs = svc.parse_jd(job.jd_text)
         cache_set(db, "jd", key, reqs.model_dump_json())
+    if weights is not None:
+        reqs = reqs.model_copy(update={"weights": weights})
 
     t0 = time.perf_counter()
     processed: list[ProcessedResume] = []
@@ -170,13 +173,43 @@ def macro(reports: list[dict], key: str):
     return mean(vals) if vals else None
 
 
+def parse_weights(spec: str) -> ScoringWeights:
+    """Parse 'w1,w2,w3,w4,w5' into a validated ScoringWeights instance."""
+    parts = [p.strip() for p in spec.split(",") if p.strip()]
+    if len(parts) != 5:
+        raise ValueError(f"--weights must have 5 comma-separated floats, got {len(parts)}")
+    vals = [float(p) for p in parts]
+    return ScoringWeights(w1=vals[0], w2=vals[1], w3=vals[2], w4=vals[3], w5=vals[4])
+
+
+def select_job_dirs(dataset: Path, jobs_arg: str | None) -> list[Path]:
+    available = {p.name: p for p in sorted(dataset.iterdir()) if p.is_dir() and (p / "jd.txt").exists()}
+    if not jobs_arg:
+        return list(available.values())
+    wanted = [j.strip() for j in jobs_arg.split(",") if j.strip()]
+    missing = [j for j in wanted if j not in available]
+    if missing:
+        raise ValueError(f"Unknown job folder(s): {', '.join(missing)}")
+    return [available[j] for j in wanted]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dataset", default="eval/benchmark_dataset")
     ap.add_argument("--cache-db", default="sqlite:///eval/eval_cache.db")
+    ap.add_argument("--jobs", help="comma-separated job folder names to run (default: all)")
+    ap.add_argument("--weights", help="override w1,w2,w3,w4,w5 (must sum to 1.0)")
     ap.add_argument("--out", help="write the full report as JSON to this path")
     ap.add_argument("--min-ndcg10", type=float, help="exit non-zero if macro NDCG@10 is lower")
     args = ap.parse_args()
+
+    weights = None
+    if args.weights:
+        try:
+            weights = parse_weights(args.weights)
+        except ValueError as exc:
+            print(f"Invalid --weights: {exc}")
+            return 2
 
     setup_logging("WARNING")
     engine = make_engine(args.cache_db)
@@ -185,15 +218,20 @@ def main() -> int:
 
     counters = Counters()
     svc = instrument(Services(), counters)
-    job_dirs = sorted(p for p in Path(args.dataset).iterdir() if (p / "jd.txt").exists())
+    try:
+        job_dirs = select_job_dirs(Path(args.dataset), args.jobs)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
     if not job_dirs:
         print(f"No job folders found in {args.dataset}")
         return 2
 
-    reports = [evaluate_job(load_job(d), svc, db, EVAL_TODAY) for d in job_dirs]
+    reports = [evaluate_job(load_job(d), svc, db, EVAL_TODAY, weights=weights) for d in job_dirs]
+    total_resumes = sum(len(r["ranking"]) for r in reports)
 
     for r in reports:
-        print(f"\n=== {r['name']} ===")
+        print(f"\n=== {r['name']} ({len(r['ranking'])} resumes) ===")
         print(f"{'rank':<5}{'file':<10}{'score':>7}  {'tier':<16}{'human':<6}sub-scores")
         for row, sig in zip(r["ranking"], r["signals"]):
             subs = "  ".join(f"{k.removeprefix('s_')[:5]}={v:5.1f}" for k, v in sig.items() if k != "label")
@@ -202,12 +240,14 @@ def main() -> int:
             print(f"  experience {name}: predicted {pred:5.2f}  truth {truth:5.2f}  diff {pred - truth:+.2f}")
         print("  " + "  ".join(f"{k}={fmt(v)}" for k, v in r["metrics"].items()))
 
-    print("\n=== Summary (macro-average over jobs) ===")
-    for key in ("ndcg@5", "ndcg@10", "p@3", "p@5", "spearman"):
-        print(f"  {key:<9} {fmt(macro(reports, key))}")
+    macro_metrics = {key: macro(reports, key) for key in ("ndcg@5", "ndcg@10", "p@3", "p@5", "spearman")}
+    print(f"\n=== Summary (macro-average over {len(reports)} jobs, {total_resumes} resumes) ===")
+    for key, val in macro_metrics.items():
+        print(f"  {key:<9} {fmt(val)}")
 
     pairs = [p for r in reports for p in r["exp_pairs"]]
-    print(f"  experience MAE: {fmt(metrics.mean_absolute_error(pairs))} years over {len(pairs)} resumes")
+    exp_mae = metrics.mean_absolute_error(pairs)
+    print(f"  experience MAE: {fmt(exp_mae)} years over {len(pairs)} resumes")
 
     all_signals = [s for r in reports for s in r["signals"]]
     names = [k for k in (all_signals[0] if all_signals else {}) if k != "label"]
@@ -224,9 +264,17 @@ def main() -> int:
           f"embedding calls {counters.embed_calls} ({counters.embedded_texts} texts)")
 
     if args.out:
-        Path(args.out).write_text(json.dumps(
-            {"reports": reports, "calls": dataclasses.asdict(counters)}, indent=2, default=str),
-            encoding="utf-8")
+        payload = {
+            "summary": {
+                "jobs": len(reports),
+                "resumes": total_resumes,
+                "macro_metrics": macro_metrics,
+                "experience_mae": exp_mae,
+            },
+            "reports": reports,
+            "calls": dataclasses.asdict(counters),
+        }
+        Path(args.out).write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
 
     if args.min_ndcg10 is not None:
         got = macro(reports, "ndcg@10")

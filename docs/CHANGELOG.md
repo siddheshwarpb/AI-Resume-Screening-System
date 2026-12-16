@@ -34,4 +34,14 @@ Prevents keyword stuffing in skills sections, closes test coverage gaps for Phas
 ### Why
 Provides two unseen, non-backend benchmark roles so weight and embedding calibration can be evaluated out-of-sample without overfitting to Job 1.
 
+## [Phase 6.D] - Evaluation CLI Filtering, Weight Overrides & Macro Summary
+### Changed
+- **`eval/evaluate_ranking.py`**: Added `--jobs` folder filtering and validated `--weights w1,w2,w3,w4,w5` override support; summary now reports job and resume counts alongside macro-averages (excluding `None` rather than averaging fake zeros) and stores summary fields in `--out` JSON.
+- **`eval/README.md`**: Documented warm-cache evaluation, CLI flags, and the cold-run latency/billable-call measurement procedure.
+- **`tests/test_eval_metrics.py`**: Added tests for `parse_weights()`, `select_job_dirs()`, and `macro()` `None`-handling.
+
+### Why
+Allows reproducible weight/job sweeps on the warm cache without editing code and prepares the harness for multi-job held-out tuning in 6.E.
+
+
 
