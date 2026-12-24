@@ -192,7 +192,7 @@ export default function LandingPage() {
   const [expandedHeroRow, setExpandedHeroRow] = useState(0);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-canvas text-ink">
       <FloatingNav />
 
       {/* B6.1 Hero Section */}
@@ -210,15 +210,15 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 mx-auto max-w-[1200px] px-4">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-6">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="min-w-0 space-y-6 lg:col-span-6">
               <EyebrowPill>Explainable first-pass screening</EyebrowPill>
 
-              <h1 className="gradient-headline font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
+              <h1 className="gradient-headline font-display text-3xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
                 Paste the job. Upload the resumes. Get a ranked shortlist you can explain.
               </h1>
 
-              <p className="max-w-xl text-base leading-relaxed text-ink-muted">
+              <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
                 Upload PDF, DOCX, TXT, or ZIP bundles against any job description and inspect a
                 five-signal ranking backed by verbatim quotes from each resume. Recruiter judgment
                 stays in charge.
@@ -226,13 +226,19 @@ export default function LandingPage() {
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link to="/app">
-                  <MotionButton variant="solid-accent" size="lg" hover="magnetic" ripple icon="arrow">
+                  <MotionButton
+                    variant="solid-accent"
+                    size="lg"
+                    hover="magnetic"
+                    ripple
+                    icon="arrow"
+                  >
                     Open workspace
                   </MotionButton>
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="inline-flex h-12 items-center rounded-pill border border-line bg-surface-1/80 px-5 text-xs font-medium uppercase tracking-[0.08em] text-ink hover:border-line-strong"
+                  className="inline-flex h-12 items-center rounded-pill border border-line bg-surface-1/80 px-4 text-xs font-medium uppercase tracking-[0.08em] text-ink hover:border-line-strong sm:px-5"
                 >
                   See how scoring works
                 </a>
@@ -240,28 +246,40 @@ export default function LandingPage() {
 
               <ul className="space-y-1.5 pt-2 text-xs text-ink-muted">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-tier-strong" aria-hidden="true" />
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 shrink-0 text-tier-strong"
+                    aria-hidden="true"
+                  />
                   <span>Reads PDF (with OCR fallback), DOCX tables, TXT, and ZIP archives</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-tier-strong" aria-hidden="true" />
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 shrink-0 text-tier-strong"
+                    aria-hidden="true"
+                  />
                   <span>Blind Mode masks names, emails, phones, and links by default</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-tier-strong" aria-hidden="true" />
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 shrink-0 text-tier-strong"
+                    aria-hidden="true"
+                  />
                   <span>No candidate is ever rejected automatically</span>
                 </li>
               </ul>
             </div>
 
             {/* Right: Hero single orchestrated product showcase labeled Sample data */}
-            <div className="lg:col-span-6">
+            <div className="min-w-0 lg:col-span-6">
               <m.div
                 initial={animationsPaused ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: DURATIONS.medium, ease: EASINGS.standard }}
               >
-                <ProductWindow title="Senior Backend Engineer · Shortlist (Blind ON)" badge="Sample data">
+                <ProductWindow
+                  title="Senior Backend Engineer · Shortlist (Blind ON)"
+                  badge="Sample data"
+                >
                   <div className="space-y-3">
                     {SAMPLE_ROWS.map((row, idx) => {
                       const expanded = expandedHeroRow === idx;
@@ -277,14 +295,16 @@ export default function LandingPage() {
                           <button
                             type="button"
                             onClick={() => setExpandedHeroRow(idx)}
-                            className="flex w-full items-center justify-between gap-3 text-left"
+                            className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
                             aria-expanded={expanded}
                           >
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex min-w-0 items-center gap-2">
                               <span className="font-display text-sm font-semibold tabular-nums text-ink-muted">
                                 #{row.rank}
                               </span>
-                              <span className="font-medium text-sm text-ink">{row.label}</span>
+                              <span className="truncate font-medium text-sm text-ink">
+                                {row.label}
+                              </span>
                               <span className="text-xs tabular-nums text-ink-muted">
                                 {row.years.toFixed(1)}y
                               </span>
@@ -329,7 +349,7 @@ export default function LandingPage() {
           </BlurScrollTitle>
         </div>
 
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
             {
               title: "Uneven attention under volume",
@@ -368,8 +388,8 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 mx-auto max-w-[1200px] px-4">
-          <div className="grid items-start gap-10 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-5">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+            <div className="min-w-0 space-y-6 lg:col-span-5">
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-2 text-xs font-medium text-accent tabular-nums">
                   <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
@@ -413,7 +433,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="lg:sticky lg:top-24 lg:col-span-7">
+            <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-7">
               <ComponentStage>
                 <ProductWindow title={WORKFLOW_STEPS[activeScene]!.windowTitle} badge="Sample data">
                   {activeScene === 0 && (
@@ -468,8 +488,8 @@ export default function LandingPage() {
                         Instructions removed from 1 resume during sanitization.
                       </p>
                       <p className="text-ink-muted">
-                        <span className="font-medium text-danger">corrupt_scan.pdf:</span> Password-protected
-                        PDF cannot be decrypted without key.
+                        <span className="font-medium text-danger">corrupt_scan.pdf:</span>{" "}
+                        Password-protected PDF cannot be decrypted without key.
                       </p>
                     </div>
                   )}
@@ -514,7 +534,7 @@ export default function LandingPage() {
 
       {/* B6.4 Explainability & Safety Bento */}
       <section id="explainability" className="mx-auto max-w-[1200px] px-4 py-20">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <BentoCard
             icon={<FileSearch className="h-4 w-4" aria-hidden="true" />}
             title="Five visible signals & verbatim evidence"
@@ -565,7 +585,7 @@ export default function LandingPage() {
           <h2 className="font-display text-2xl font-semibold sm:text-3xl">Numbers you can check</h2>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <GlassStatTile
             value="0.979"
             label="Macro NDCG@10"
@@ -591,14 +611,15 @@ export default function LandingPage() {
         <p className="mt-4 text-xs text-ink-muted">
           Measured on the repository’s small 30-resume synthetic benchmark (
           <code>eval/baseline_report.json</code>, documented in <code>docs/TUNING.md</code>). Real
-          recruiting pipelines vary, LLM parsing can make errors, and human reviewers own every call.
+          recruiting pipelines vary, LLM parsing can make errors, and human reviewers own every
+          call.
         </p>
       </section>
 
       {/* B6.6 Where your data goes & For developers */}
       <section className="mx-auto max-w-[1200px] px-4 pb-20">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="glass-card rounded-panel p-6 space-y-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="glass-card min-w-0 rounded-panel p-6 space-y-3">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4 text-accent" aria-hidden="true" />
               <h2 className="font-display text-lg font-semibold text-ink">Where your data goes</h2>
@@ -618,7 +639,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          <div className="glass-card rounded-panel p-6 space-y-3">
+          <div className="glass-card min-w-0 rounded-panel p-6 space-y-3">
             <div className="flex items-center gap-2">
               <Code2 className="h-4 w-4 text-accent" aria-hidden="true" />
               <h2 className="font-display text-lg font-semibold text-ink">For developers</h2>
@@ -628,10 +649,13 @@ export default function LandingPage() {
               re-ranking.
             </p>
             <pre className="overflow-x-auto rounded-control border border-line bg-canvas p-3 font-mono text-[11px] text-ink">
-{`curl -s ${DISPLAY_API_BASE_URL}/jobs/1/rankings \\
+              {`curl -s ${DISPLAY_API_BASE_URL}/jobs/1/rankings \\
   -H "X-API-Key: $API_KEY"`}
             </pre>
-            <Link to="/docs" className="inline-block text-xs font-medium text-accent hover:underline">
+            <Link
+              to="/docs"
+              className="inline-block text-xs font-medium text-accent hover:underline"
+            >
               Explore API endpoints
             </Link>
           </div>

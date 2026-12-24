@@ -36,7 +36,10 @@ export function FloatingNav() {
           {PRODUCT_NAME}
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-4 whitespace-nowrap lg:flex lg:gap-6"
+        >
           {navLinks.map((item) =>
             item.to ? (
               <Link
@@ -91,7 +94,7 @@ export function FloatingNav() {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((o) => !o)}
-            className="flex h-9 w-9 items-center justify-center rounded-pill border border-line text-ink md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-pill border border-line text-ink lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -103,7 +106,7 @@ export function FloatingNav() {
       </div>
 
       {mobileOpen && (
-        <div className="mt-2 rounded-panel border border-line bg-surface-1 p-4 space-y-3 md:hidden">
+        <div className="mt-2 rounded-panel border border-line bg-surface-1 p-4 space-y-3 lg:hidden">
           <nav className="flex flex-col gap-2">
             {navLinks.map((item) =>
               item.to ? (
@@ -164,7 +167,7 @@ export function CapMarquee() {
 
   return (
     <div
-      className={`rs-marquee-wrap overflow-hidden border-y border-line bg-surface-1/50 py-3.5 ${
+      className={`rs-marquee-wrap max-w-full overflow-hidden border-y border-line bg-surface-1/50 py-3.5 ${
         animationsPaused ? "rs-paused" : ""
       }`}
       aria-label="Verified pipeline capabilities"
@@ -228,7 +231,7 @@ export function BentoCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="glass-card flex flex-col justify-between rounded-bento p-6 sm:p-8 space-y-6">
+    <div className="glass-card min-w-0 flex flex-col justify-between rounded-bento p-6 sm:p-8 space-y-6">
       {visual && <div className="rounded-panel border border-line bg-canvas/80 p-4">{visual}</div>}
       <div className="space-y-2.5">
         <div className="flex items-center gap-2.5">
