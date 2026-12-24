@@ -78,13 +78,19 @@ source venv/bin/activate
 pip install -r requirements-dev.txt
 ```
 
-### 1. Streamlit Recruiter UI (standalone in-memory mode)
+### 1. Full Stack (React Web UI + FastAPI REST Service — recommended)
+```bash
+./run.sh
+```
+Open `http://127.0.0.1:5173` for the landing page, `http://127.0.0.1:5173/app` for the recruiter workspace, or `http://127.0.0.1:8000/docs` for Swagger API docs. (Set `WITH_STREAMLIT=1 ./run.sh` to also start the legacy Streamlit prototype on `http://127.0.0.1:8501`.)
+
+### 2. Legacy Streamlit Recruiter UI (standalone in-memory mode)
 ```bash
 streamlit run app.py
 ```
 Open `http://127.0.0.1:8501`.
 
-### 2. FastAPI REST Service (persistent DB mode)
+### 3. FastAPI REST Service (persistent DB mode)
 ```bash
 uvicorn api.main:app --reload
 ```
