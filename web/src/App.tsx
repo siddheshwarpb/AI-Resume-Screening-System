@@ -3,7 +3,8 @@ import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 
 import { AppTopBar } from "./components/app/WorkflowShell";
 import { Skeleton } from "./components/ui/Primitives";
-import { PlaceholderDocPage, PlaceholderLandingPage } from "./pages/public/PlaceholderPages";
+import LandingPage from "./pages/public/LandingPage";
+import { DocsPage, LegalPlaceholderPage, ResponsibleAiPage } from "./pages/public/PublicPages";
 import { applyThemeToDocument, useAppStore } from "./store/appStore";
 
 const JobsHomePage = lazy(() => import("./pages/app/JobsHomePage"));
@@ -11,6 +12,7 @@ const NewJobPage = lazy(() => import("./pages/app/NewJobPage"));
 const JobWorkspacePage = lazy(() => import("./pages/app/JobWorkspacePage"));
 const SettingsPage = lazy(() => import("./pages/app/SettingsPage"));
 const ComponentsGalleryPage = lazy(() => import("./pages/dev/ComponentsGalleryPage"));
+const MotionLabPage = lazy(() => import("./pages/dev/MotionLabPage"));
 
 function PageFallback() {
   return (
@@ -35,7 +37,10 @@ function AppLayout() {
 export function App() {
   const location = useLocation();
   const theme = useAppStore((s) => s.prefs.theme);
-  const isAppRoute = location.pathname.startsWith("/app") || location.pathname === "/components";
+  const isAppRoute =
+    location.pathname.startsWith("/app") ||
+    location.pathname === "/components" ||
+    location.pathname === "/motion-lab";
 
   useEffect(() => {
     applyThemeToDocument(theme, isAppRoute);
@@ -43,21 +48,31 @@ export function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<PlaceholderLandingPage />} />
-      <Route path="/responsible-ai" element={<PlaceholderDocPage title="Responsible AI" />} />
-      <Route path="/docs" element={<PlaceholderDocPage title="API Documentation" />} />
-      <Route path="/privacy" element={<PlaceholderDocPage title="Privacy Policy (Draft)" />} />
-      <Route path="/terms" element={<PlaceholderDocPage title="Terms of Use (Draft)" />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/responsible-ai" element={<ResponsibleAiPage />} />
+      <Route path="/docs" element={<DocsPage />} />
+      <Route path="/privacy" element={<LegalPlaceholderPage title="Privacy Policy" />} />
+      <Route path="/terms" element={<LegalPlaceholderPage title="Terms of Use" />} />
 
       {import.meta.env.DEV && (
-        <Route
-          path="/components"
-          element={
-            <Suspense fallback={<PageFallback />}>
-              <ComponentsGalleryPage />
-            </Suspense>
-          }
-        />
+        <>
+          <Route
+            path="/components"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <ComponentsGalleryPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/motion-lab"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <MotionLabPage />
+              </Suspense>
+            }
+          />
+        </>
       )}
 
       <Route path="/app" element={<AppLayout />}>
