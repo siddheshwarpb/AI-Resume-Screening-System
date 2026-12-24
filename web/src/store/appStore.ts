@@ -14,13 +14,7 @@ export interface Prefs {
 }
 
 export type UploadFileStage =
-  | "queued"
-  | "uploading"
-  | "reading"
-  | "extracting"
-  | "done"
-  | "duplicate"
-  | "failed";
+  "queued" | "uploading" | "reading" | "extracting" | "done" | "duplicate" | "failed";
 
 export interface UploadJobProgress {
   jobId: number;

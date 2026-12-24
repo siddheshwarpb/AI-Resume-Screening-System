@@ -67,7 +67,12 @@ export default function JobWorkspacePage({ step }: { step: string }) {
     queryFn: () => api.getRankings(jobId, { blind, runId: selectedRunId }),
     enabled: Number.isFinite(jobId) && jobId > 0,
     retry: (count, err) => {
-      if (err && typeof err === "object" && "status" in err && (err as { status: number }).status === 404) {
+      if (
+        err &&
+        typeof err === "object" &&
+        "status" in err &&
+        (err as { status: number }).status === 404
+      ) {
         return false;
       }
       return count < 1;
@@ -106,8 +111,13 @@ export default function JobWorkspacePage({ step }: { step: string }) {
   });
 
   const statusMut = useMutation({
-    mutationFn: ({ candidateId, status }: { candidateId: number; status: StatusUpdate["status"] }) =>
-      api.updateCandidateStatus(candidateId, status),
+    mutationFn: ({
+      candidateId,
+      status,
+    }: {
+      candidateId: number;
+      status: StatusUpdate["status"];
+    }) => api.updateCandidateStatus(candidateId, status),
     onMutate: async ({ candidateId, status }) => {
       const key = ["rankings", jobId, blind, selectedRunId];
       await qc.cancelQueries({ queryKey: key });
@@ -201,12 +211,16 @@ export default function JobWorkspacePage({ step }: { step: string }) {
   const activeCandidateId = candidateIdParam ? Number(candidateIdParam) : null;
   const selectedCandidate =
     activeCandidateId !== null
-      ? rankingsRows.find((r) => r.candidate_id === activeCandidateId) ?? null
+      ? (rankingsRows.find((r) => r.candidate_id === activeCandidateId) ?? null)
       : null;
 
   const toggleCompare = (cid: number) => {
     setCompareIds((prev) =>
-      prev.includes(cid) ? prev.filter((id) => id !== cid) : prev.length < 3 ? [...prev, cid] : prev,
+      prev.includes(cid)
+        ? prev.filter((id) => id !== cid)
+        : prev.length < 3
+          ? [...prev, cid]
+          : prev,
     );
   };
 
@@ -224,9 +238,7 @@ export default function JobWorkspacePage({ step }: { step: string }) {
       {step === "jd" && (
         <div className="max-w-4xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-semibold text-ink">
-              Saved job description
-            </h2>
+            <h2 className="font-display text-lg font-semibold text-ink">Saved job description</h2>
             <Link to={`/app/jobs/${jobId}/requirements`}>
               <MotionButton variant="app-primary" size="sm" icon="arrow">
                 Review requirements
@@ -440,12 +452,7 @@ export default function JobWorkspacePage({ step }: { step: string }) {
       )}
 
       {step === "compare" && (
-        <CompareView
-          jobId={jobId}
-          rows={rankingsRows}
-          weights={activeWeights}
-          blind={blind}
-        />
+        <CompareView jobId={jobId} rows={rankingsRows} weights={activeWeights} blind={blind} />
       )}
 
       {step === "decide" && (

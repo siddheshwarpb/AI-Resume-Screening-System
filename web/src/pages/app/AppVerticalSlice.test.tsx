@@ -16,13 +16,17 @@ const BASE = "http://mock.api";
 const MOCK_JOB_DETAIL = {
   id: 1,
   role_title: "Senior Backend Engineer",
-  jd_text: "Senior Backend Engineer needing Python, FastAPI, PostgreSQL, Docker, and 5+ years experience.",
+  jd_text:
+    "Senior Backend Engineer needing Python, FastAPI, PostgreSQL, Docker, and 5+ years experience.",
   candidate_count: 1,
   created_at: "2026-12-24T00:00:00Z",
   requirements: {
     role_title: "Senior Backend Engineer",
     seniority_level: "senior",
-    must_have_skills: [{ name: "Python", canonical_name: "python" }, { name: "FastAPI", canonical_name: "fastapi" }],
+    must_have_skills: [
+      { name: "Python", canonical_name: "python" },
+      { name: "FastAPI", canonical_name: "fastapi" },
+    ],
     nice_to_have_skills: [{ name: "Redis", canonical_name: "redis" }],
     min_years_experience: 5,
     required_education: "bachelors",
@@ -82,7 +86,9 @@ const MOCK_ROW_UNBLIND = {
 
 const server = setupServer(
   http.get(`${BASE}/health`, () => HttpResponse.json({ status: "ok" })),
-  http.get(`${BASE}/limits`, () => HttpResponse.json({ max_file_size_mb: 10, max_batch_files: 50 })),
+  http.get(`${BASE}/limits`, () =>
+    HttpResponse.json({ max_file_size_mb: 10, max_batch_files: 50 }),
+  ),
   http.get(`${BASE}/jobs`, () => HttpResponse.json({ total: 0, jobs: [] })),
   http.get(`${BASE}/jobs/1`, () => HttpResponse.json(MOCK_JOB_DETAIL)),
   http.get(`${BASE}/jobs/1/runs`, () => HttpResponse.json([])),

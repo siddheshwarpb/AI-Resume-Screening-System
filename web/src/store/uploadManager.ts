@@ -65,11 +65,7 @@ export async function runJobUpload(
     window.clearTimeout(readingTimer);
     window.clearTimeout(extractingTimer);
     const msg =
-      err instanceof ApiError
-        ? err.message
-        : err instanceof Error
-          ? err.message
-          : "Upload failed.";
+      err instanceof ApiError ? err.message : err instanceof Error ? err.message : "Upload failed.";
     appActions.setJobUpload(jobId, {
       jobId,
       active: false,

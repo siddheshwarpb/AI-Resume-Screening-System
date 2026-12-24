@@ -126,7 +126,9 @@ export function rebalancePercentWeights(
   nextValRaw: number,
 ): PercentWeights {
   const nextVal = Math.max(0, Math.min(100, Math.round(nextValRaw)));
-  const others: WeightKey[] = (["w1", "w2", "w3", "w4", "w5"] as WeightKey[]).filter((k) => k !== changed);
+  const others: WeightKey[] = (["w1", "w2", "w3", "w4", "w5"] as WeightKey[]).filter(
+    (k) => k !== changed,
+  );
   const remaining = 100 - nextVal;
   const otherSum = others.reduce((acc, k) => acc + current[k], 0);
 
@@ -144,7 +146,8 @@ export function rebalancePercentWeights(
   if (rounded[changed] !== nextVal) {
     const diff = nextVal - rounded[changed];
     rounded[changed] = nextVal;
-    const adjustKey = others.find((k) => rounded[k] + diff >= 0 && rounded[k] + diff <= 100) ?? others[0]!;
+    const adjustKey =
+      others.find((k) => rounded[k] + diff >= 0 && rounded[k] + diff <= 100) ?? others[0]!;
     rounded[adjustKey] += diff;
   }
   return rounded;

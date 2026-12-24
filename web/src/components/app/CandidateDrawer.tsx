@@ -39,7 +39,8 @@ export function CandidateDrawer({
     );
   }
 
-  const displayName = !blind && candidate.contact?.full_name ? candidate.contact.full_name : candidate.label;
+  const displayName =
+    !blind && candidate.contact?.full_name ? candidate.contact.full_name : candidate.label;
   const contributions = computeContributions(weights, candidate.breakdown);
 
   return (
@@ -55,7 +56,8 @@ export function CandidateDrawer({
                 <TierBadge tier={candidate.fit_tier} />
               </div>
               <p className="text-xs text-ink-muted tabular-nums">
-                Rank #{candidate.rank} · {candidate.total_experience_years.toFixed(1)} yrs experience
+                Rank #{candidate.rank} · {candidate.total_experience_years.toFixed(1)} yrs
+                experience
                 {!blind && candidate.contact?.full_name ? ` · ${candidate.label}` : ""}
               </p>
             </div>

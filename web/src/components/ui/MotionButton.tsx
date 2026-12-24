@@ -50,8 +50,10 @@ const SKIN_CLS: Record<MotionButtonSkin, string> = {
     "bg-accent text-accent-ink font-medium rounded-pill border border-transparent hover:brightness-105",
   "app-secondary":
     "bg-surface-1 text-ink font-medium rounded-pill border border-line hover:border-line-strong hover:bg-surface-2",
-  "app-ghost": "bg-transparent text-ink-muted hover:text-ink hover:bg-surface-2/80 rounded-pill border border-transparent",
-  danger: "bg-danger/15 text-danger font-medium rounded-pill border border-danger/35 hover:bg-danger/25",
+  "app-ghost":
+    "bg-transparent text-ink-muted hover:text-ink hover:bg-surface-2/80 rounded-pill border border-transparent",
+  danger:
+    "bg-danger/15 text-danger font-medium rounded-pill border border-danger/35 hover:bg-danger/25",
 };
 
 export function MotionButton({
@@ -188,7 +190,9 @@ export function MotionButton({
         {children}
         {activeIcon !== "none" && (
           <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center">
-            {activeIcon === "spinner" && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+            {activeIcon === "spinner" && (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            )}
             {activeIcon === "arrow" && (
               <ArrowRight
                 className={[
@@ -218,7 +222,9 @@ export function MotionButton({
           className={[
             "pointer-events-none absolute bottom-0 left-1/2 h-[2px] -translate-x-1/2 rounded-full transition-all duration-200",
             "bg-gradient-to-r from-transparent via-accent to-transparent",
-            hovered && !reduced ? "w-[68%] shadow-[0_0_14px_var(--accent-glow)]" : "w-[40%] shadow-[0_0_8px_var(--accent-glow)]",
+            hovered && !reduced
+              ? "w-[68%] shadow-[0_0_14px_var(--accent-glow)]"
+              : "w-[40%] shadow-[0_0_8px_var(--accent-glow)]",
           ].join(" ")}
         />
       )}

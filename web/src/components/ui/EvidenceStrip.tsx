@@ -46,7 +46,8 @@ export function EvidenceStrip({
   const [activeSeg, setActiveSeg] = useState<SignalContribution | null>(null);
   const topQuote = evidence.find((e) => e.quote.trim().length > 0);
   const missingReqForFallback =
-    !topQuote && (emptyRequirements[0] ?? breakdown.matched_skills?.[0] ?? breakdown.missing_skills?.[0]);
+    !topQuote &&
+    (emptyRequirements[0] ?? breakdown.matched_skills?.[0] ?? breakdown.missing_skills?.[0]);
 
   return (
     <div className={`space-y-1.5 ${className}`}>
@@ -125,7 +126,9 @@ export function EvidenceStrip({
       {!breakdown.semantic_available && (
         <p className="inline-flex items-center gap-1.5 text-[11px] text-tier-potential">
           <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span>Semantic similarity was unavailable for this run; remaining weights scaled to 100%.</span>
+          <span>
+            Semantic similarity was unavailable for this run; remaining weights scaled to 100%.
+          </span>
         </p>
       )}
 
@@ -142,7 +145,8 @@ export function EvidenceStrip({
             </div>
           ) : (
             <p className="text-xs italic text-ink-muted">
-              <span className="not-italic font-medium text-ink">{missingReqForFallback}:</span> No supporting text found
+              <span className="not-italic font-medium text-ink">{missingReqForFallback}:</span> No
+              supporting text found
             </p>
           )}
         </div>

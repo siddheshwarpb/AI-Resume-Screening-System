@@ -7,9 +7,7 @@ import { ApiError, api } from "./client";
 
 const BASE = "http://mock.api";
 
-const server = setupServer(
-  http.get(`${BASE}/health`, () => HttpResponse.json({ status: "ok" })),
-);
+const server = setupServer(http.get(`${BASE}/health`, () => HttpResponse.json({ status: "ok" })));
 
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -134,7 +132,9 @@ describe("api client error mapping", () => {
         HttpResponse.json({ detail: "Gemini unavailable" }, { status: 502 }),
       ),
     );
-    await expect(api.createJob({ jd_text: "A valid job description over 20 chars." })).rejects.toMatchObject({
+    await expect(
+      api.createJob({ jd_text: "A valid job description over 20 chars." }),
+    ).rejects.toMatchObject({
       status: 502,
       code: "bad_gateway",
       message:
@@ -171,14 +171,16 @@ describe("api client request behavior", () => {
 
   it("downloads CSV respecting filename header", async () => {
     server.use(
-      http.get(`${BASE}/jobs/4/rankings.csv`, () =>
-        new HttpResponse("rank,label\n1,Candidate #1\n", {
-          status: 200,
-          headers: {
-            "Content-Type": "text/csv",
-            "Content-Disposition": 'attachment; filename="job_4_blind.csv"',
-          },
-        }),
+      http.get(
+        `${BASE}/jobs/4/rankings.csv`,
+        () =>
+          new HttpResponse("rank,label\n1,Candidate #1\n", {
+            status: 200,
+            headers: {
+              "Content-Type": "text/csv",
+              "Content-Disposition": 'attachment; filename="job_4_blind.csv"',
+            },
+          }),
       ),
     );
     const { blob, filename } = await api.downloadRankingsCsv(4, { blind: true });

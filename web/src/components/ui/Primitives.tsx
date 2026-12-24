@@ -7,10 +7,7 @@ import { MotionButton } from "./MotionButton";
 
 export function Skeleton({ className = "h-4 w-full" }: { className?: string }) {
   return (
-    <div
-      className={`animate-pulse rounded-control bg-surface-2 ${className}`}
-      aria-hidden="true"
-    />
+    <div className={`animate-pulse rounded-control bg-surface-2 ${className}`} aria-hidden="true" />
   );
 }
 
@@ -112,13 +109,10 @@ export function HealthDot({
   label?: string;
 }) {
   const color =
-    status === "ok"
-      ? "bg-tier-strong"
-      : status === "checking"
-        ? "bg-tier-potential"
-        : "bg-danger";
+    status === "ok" ? "bg-tier-strong" : status === "checking" ? "bg-tier-potential" : "bg-danger";
   const text =
-    label ?? (status === "ok" ? "API online" : status === "checking" ? "Checking API" : "API offline");
+    label ??
+    (status === "ok" ? "API online" : status === "checking" ? "Checking API" : "API offline");
   return (
     <span className="inline-flex items-center gap-2 text-xs text-ink-muted" title={text}>
       <span className={`h-2 w-2 rounded-full ${color}`} aria-hidden="true" />

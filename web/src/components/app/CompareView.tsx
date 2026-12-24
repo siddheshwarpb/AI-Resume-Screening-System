@@ -62,7 +62,8 @@ export function CompareView({
         <div>
           <h2 className="font-display text-lg font-semibold text-ink">Compare candidates</h2>
           <p className="mt-1 text-xs text-ink-muted">
-            Select 2 or 3 candidates to inspect sub-scores, missing skills, and evidence side by side.
+            Select 2 or 3 candidates to inspect sub-scores, missing skills, and evidence side by
+            side.
           </p>
         </div>
         <Link
@@ -128,7 +129,8 @@ export function CompareView({
                 <p className="text-xs font-medium text-ink">Signals (0–100)</p>
                 {SIGNAL_META.map((sig) => {
                   const raw = row.breakdown[sig.key];
-                  const val = sig.key === "s_semantic" && !row.breakdown.semantic_available ? null : raw;
+                  const val =
+                    sig.key === "s_semantic" && !row.breakdown.semantic_available ? null : raw;
                   const bestVal = Math.max(
                     ...selectedRows.map((other) =>
                       sig.key === "s_semantic" && !other.breakdown.semantic_available
@@ -138,7 +140,10 @@ export function CompareView({
                   );
                   const isBest = val !== null && val === bestVal && selectedRows.length > 1;
                   return (
-                    <div key={sig.key} className="flex items-center justify-between text-xs tabular-nums">
+                    <div
+                      key={sig.key}
+                      className="flex items-center justify-between text-xs tabular-nums"
+                    >
                       <span className="text-ink-muted">{sig.label}</span>
                       <span className={isBest ? "font-semibold text-tier-strong" : "text-ink"}>
                         {val === null ? "n/a" : Math.round(val)}

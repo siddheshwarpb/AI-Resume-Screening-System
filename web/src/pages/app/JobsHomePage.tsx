@@ -94,10 +94,13 @@ export default function JobsHomePage() {
                     </Link>
                     <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted tabular-nums">
                       <span>
-                        {job.candidate_count} {job.candidate_count === 1 ? "candidate" : "candidates"}
+                        {job.candidate_count}{" "}
+                        {job.candidate_count === 1 ? "candidate" : "candidates"}
                       </span>
                       <span>
-                        {job.latest_run_id ? `Latest run #${job.latest_run_id}` : "Not screened yet"}
+                        {job.latest_run_id
+                          ? `Latest run #${job.latest_run_id}`
+                          : "Not screened yet"}
                       </span>
                       <span>Created {new Date(job.created_at).toLocaleDateString()}</span>
                     </div>

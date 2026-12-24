@@ -83,7 +83,9 @@ export default function ComponentsGalleryPage() {
 
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-lg font-semibold">EvidenceStrip (normal vs unavailable vs missing quote)</h2>
+            <h2 className="font-display text-lg font-semibold">
+              EvidenceStrip (normal vs unavailable vs missing quote)
+            </h2>
             <Tooltip content="Five weighted signals stacked proportionally. Hover or focus any bar segment for exact sub-score and contribution." />
           </div>
           <Tabs
@@ -112,7 +114,8 @@ export default function ComponentsGalleryPage() {
                 evidence={[
                   {
                     requirement: "FastAPI",
-                    quote: "Built low-latency payment webhooks in Python using FastAPI and PostgreSQL.",
+                    quote:
+                      "Built low-latency payment webhooks in Python using FastAPI and PostgreSQL.",
                     section: "experience",
                     supports_requirement: true,
                   },
@@ -143,7 +146,11 @@ export default function ComponentsGalleryPage() {
 
         <section className="grid gap-4 md:grid-cols-2">
           <div className="space-y-4 rounded-panel border border-line bg-surface-1 p-4">
-            <Input label="API base URL" defaultValue="http://127.0.0.1:8000" hint="Local dev server" />
+            <Input
+              label="API base URL"
+              defaultValue="http://127.0.0.1:8000"
+              hint="Local dev server"
+            />
             <Select label="Candidate status" defaultValue="Shortlisted">
               <option value="New">New</option>
               <option value="Shortlisted">Shortlisted</option>
@@ -179,7 +186,11 @@ export default function ComponentsGalleryPage() {
                   <MotionButton size="sm" onClick={() => setDrawerOpen(true)}>
                     Open Drawer
                   </MotionButton>
-                  <MotionButton variant="app-secondary" size="sm" onClick={() => setDialogOpen(true)}>
+                  <MotionButton
+                    variant="app-secondary"
+                    size="sm"
+                    onClick={() => setDialogOpen(true)}
+                  >
                     Open Dialog
                   </MotionButton>
                 </div>

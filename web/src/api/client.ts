@@ -130,11 +130,7 @@ export const api = {
   },
 
   createJob(payload: JobCreate, ctx?: ApiClientContext): Promise<JobOut> {
-    return request<JobOut>(
-      "/jobs",
-      { method: "POST", body: JSON.stringify(payload) },
-      ctx,
-    );
+    return request<JobOut>("/jobs", { method: "POST", body: JSON.stringify(payload) }, ctx);
   },
 
   getJob(jobId: number, ctx?: ApiClientContext): Promise<JobDetailOut> {

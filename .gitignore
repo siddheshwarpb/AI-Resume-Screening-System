@@ -32,6 +32,7 @@ eval/report_*.json
 web/node_modules/
 web/dist/
 web/.vite/
+*.tsbuildinfo
 web/coverage/
 web/playwright-report/
 web/test-results/

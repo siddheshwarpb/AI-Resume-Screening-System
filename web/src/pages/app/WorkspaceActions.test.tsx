@@ -119,7 +119,9 @@ let notesStore: {
 
 const server = setupServer(
   http.get(`${BASE}/health`, () => HttpResponse.json({ status: "ok" })),
-  http.get(`${BASE}/limits`, () => HttpResponse.json({ max_file_size_mb: 10, max_batch_files: 50 })),
+  http.get(`${BASE}/limits`, () =>
+    HttpResponse.json({ max_file_size_mb: 10, max_batch_files: 50 }),
+  ),
   http.get(`${BASE}/jobs/1`, () => HttpResponse.json(JOB_DETAIL)),
   http.get(`${BASE}/jobs/1/runs`, () => HttpResponse.json([])),
   http.get(`${BASE}/jobs/1/rankings`, () =>
@@ -215,7 +217,9 @@ describe("Step 6 Workspace features", () => {
     renderAt("/app/jobs/1/shortlist/11");
 
     expect(await screen.findByText(/Template-based from gaps/i)).toBeInTheDocument();
-    expect(await screen.findByText(/Great distributed systems fundamentals\./i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Great distributed systems fundamentals\./i),
+    ).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/Add note/i), "Verify Kafka readiness in tech screen.");
     await user.click(screen.getByRole("button", { name: /Save note/i }));
@@ -252,7 +256,9 @@ describe("Step 6 Workspace features", () => {
     unmount();
 
     renderAt("/app/jobs/1/decide");
-    expect(await screen.findByRole("heading", { name: "5. Decide and export" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "5. Decide and export" }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Export CSV/i }));
     await waitFor(() => expect(csvRequested).toBe(true));
   });

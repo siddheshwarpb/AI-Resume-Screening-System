@@ -1,9 +1,11 @@
 export const PRODUCT_NAME = "Resume Screener";
 
 export const DEFAULT_API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() || (import.meta.env.DEV ? "/api" : "http://127.0.0.1:8000");
+  import.meta.env.VITE_API_BASE_URL?.trim() ||
+  (import.meta.env.DEV ? "/api" : "http://127.0.0.1:8000");
 
-export const DISPLAY_API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || "http://127.0.0.1:8000";
+export const DISPLAY_API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL?.trim() || "http://127.0.0.1:8000";
 
 export const CANDIDATE_STATUSES = ["New", "Shortlisted", "Hold", "Rejected"] as const;
 export type CandidateStatus = (typeof CANDIDATE_STATUSES)[number];
@@ -25,7 +27,12 @@ export const DEFAULT_WEIGHTS = {
 
 export const SIGNAL_META = [
   { key: "s_skills", weightKey: "w1", label: "Skills", colorVar: "var(--sig-skills)" },
-  { key: "s_semantic", weightKey: "w2", label: "Semantic similarity", colorVar: "var(--sig-semantic)" },
+  {
+    key: "s_semantic",
+    weightKey: "w2",
+    label: "Semantic similarity",
+    colorVar: "var(--sig-semantic)",
+  },
   { key: "s_lexical", weightKey: "w3", label: "Keyword overlap", colorVar: "var(--sig-lexical)" },
   { key: "s_experience", weightKey: "w4", label: "Experience", colorVar: "var(--sig-experience)" },
   { key: "s_education", weightKey: "w5", label: "Education", colorVar: "var(--sig-education)" },

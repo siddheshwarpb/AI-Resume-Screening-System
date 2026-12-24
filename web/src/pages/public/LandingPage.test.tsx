@@ -37,7 +37,9 @@ describe("Landing and public pages", () => {
 
     // Click Step 2 workflow tab
     await user.click(screen.getByRole("tab", { name: /Upload resumes in bulk/i }));
-    expect(screen.getByText(/Instructions removed from 1 resume during sanitization\./i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Instructions removed from 1 resume during sanitization\./i),
+    ).toBeInTheDocument();
 
     // Toggle FAQ item
     const secondFaq = screen.getByRole("button", { name: /What file types are supported\?/i });
@@ -57,6 +59,8 @@ describe("Landing and public pages", () => {
     unmount();
 
     renderRoute("/responsible-ai");
-    expect(screen.getByText(/bias-reduction aid, not a legal compliance certification/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/bias-reduction aid, not a legal compliance certification/i),
+    ).toBeInTheDocument();
   });
 });

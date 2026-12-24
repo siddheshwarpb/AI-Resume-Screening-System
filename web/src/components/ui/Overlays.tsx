@@ -44,9 +44,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               transition={SPRINGS.press}
               className="glass-blur pointer-events-auto flex items-start gap-2.5 rounded-panel px-4 py-3 text-sm text-ink shadow-lg"
             >
-              {t.kind === "success" && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-tier-strong" aria-hidden="true" />}
-              {t.kind === "error" && <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />}
-              {t.kind === "info" && <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />}
+              {t.kind === "success" && (
+                <CheckCircle2
+                  className="mt-0.5 h-4 w-4 shrink-0 text-tier-strong"
+                  aria-hidden="true"
+                />
+              )}
+              {t.kind === "error" && (
+                <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+              )}
+              {t.kind === "info" && (
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              )}
               <span className="flex-1">{t.message}</span>
               <button
                 type="button"
@@ -70,7 +79,11 @@ export function useToast() {
 }
 
 // ---------------------------------------------------------------- Focus-trapped Overlay hook
-function useOverlayTrap(open: boolean, onClose: () => void, containerRef: React.RefObject<HTMLDivElement | null>) {
+function useOverlayTrap(
+  open: boolean,
+  onClose: () => void,
+  containerRef: React.RefObject<HTMLDivElement | null>,
+) {
   const prevFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -229,7 +242,9 @@ export function Drawer({
             transition={SPRINGS.drawer}
             className={[
               "glass-blur relative z-10 flex h-full w-full flex-col overflow-y-auto p-6 shadow-2xl",
-              side === "right" ? "ml-auto max-w-2xl border-l border-line" : "mr-auto max-w-sm border-r border-line",
+              side === "right"
+                ? "ml-auto max-w-2xl border-l border-line"
+                : "mr-auto max-w-sm border-r border-line",
             ].join(" ")}
           >
             <div className="flex items-center justify-between gap-4 border-b border-line pb-4">

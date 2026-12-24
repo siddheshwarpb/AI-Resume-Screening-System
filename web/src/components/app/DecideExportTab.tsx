@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Download, FileText } from "lucide-react";
 
-import { api, type JobDetailOut, type RankingRow, type ScoringWeights, type StatusUpdate } from "../../api/client";
+import {
+  api,
+  type JobDetailOut,
+  type RankingRow,
+  type ScoringWeights,
+  type StatusUpdate,
+} from "../../api/client";
 import { CANDIDATE_STATUSES, DEFAULT_WEIGHTS } from "../../config";
 import { TierBadge } from "../ui/Badge";
 import { MotionButton } from "../ui/MotionButton";
@@ -37,7 +43,9 @@ function buildMarkdownSummary(
 
   for (const r of rows) {
     const name = !blind && r.contact?.full_name ? `${r.contact.full_name} (${r.label})` : r.label;
-    lines.push(`### #${r.rank} — ${name} · ${r.total_score.toFixed(1)} (${r.fit_tier}) [${r.status}]`);
+    lines.push(
+      `### #${r.rank} — ${name} · ${r.total_score.toFixed(1)} (${r.fit_tier}) [${r.status}]`,
+    );
     if (r.summary) lines.push(r.summary);
     if (r.breakdown.missing_skills?.length) {
       lines.push(`- Missing skills: ${r.breakdown.missing_skills.join(", ")}`);
@@ -106,8 +114,9 @@ export function DecideExportTab({
         <div>
           <h2 className="font-display text-lg font-semibold text-ink">5. Decide and export</h2>
           <p className="mt-1 text-xs text-ink-muted">
-            Exports respect your active Blind Screening setting ({blind ? "Blind ON" : "Identities shown"}).
-            Formula injection prefixes are neutralized server-side in CSV output.
+            Exports respect your active Blind Screening setting (
+            {blind ? "Blind ON" : "Identities shown"}). Formula injection prefixes are neutralized
+            server-side in CSV output.
           </p>
         </div>
 
@@ -122,12 +131,7 @@ export function DecideExportTab({
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
           </MotionButton>
-          <MotionButton
-            type="button"
-            variant="app-secondary"
-            size="sm"
-            onClick={handleMdExport}
-          >
+          <MotionButton type="button" variant="app-secondary" size="sm" onClick={handleMdExport}>
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
             Export Markdown summary
           </MotionButton>
@@ -154,7 +158,8 @@ export function DecideExportTab({
               ) : (
                 <ul className="space-y-2">
                   {groupRows.map((row) => {
-                    const name = !blind && row.contact?.full_name ? row.contact.full_name : row.label;
+                    const name =
+                      !blind && row.contact?.full_name ? row.contact.full_name : row.label;
                     return (
                       <li
                         key={row.candidate_id}

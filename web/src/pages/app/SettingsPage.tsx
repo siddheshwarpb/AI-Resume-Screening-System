@@ -103,7 +103,10 @@ export default function SettingsPage() {
             <span>Remember on this device (localStorage; default is sessionStorage only)</span>
           </label>
           <div className="flex items-start gap-2 rounded-control border border-line bg-surface-2 px-3 py-2 text-xs text-ink-muted">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-tier-potential" aria-hidden="true" />
+            <ShieldAlert
+              className="mt-0.5 h-4 w-4 shrink-0 text-tier-potential"
+              aria-hidden="true"
+            />
             <span>
               A key entered in a browser is visible to anyone using this browser session. Leave
               blank when running the backend locally without <code>API_KEY</code> configured.

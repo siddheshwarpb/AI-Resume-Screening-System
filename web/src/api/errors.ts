@@ -97,7 +97,9 @@ export function mapHttpError(
     return new ApiError({
       status,
       code: "validation",
-      message: fields.length ? fields.join(" ") : detail || "Please check the input fields and try again.",
+      message: fields.length
+        ? fields.join(" ")
+        : detail || "Please check the input fields and try again.",
       fieldErrors: fields,
     });
   }
@@ -105,7 +107,8 @@ export function mapHttpError(
     return new ApiError({
       status,
       code: "bad_gateway",
-      message: "The language-model service failed while reading the job description. Try again in a moment.",
+      message:
+        "The language-model service failed while reading the job description. Try again in a moment.",
     });
   }
   return new ApiError({

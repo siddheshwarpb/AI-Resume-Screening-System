@@ -43,15 +43,14 @@ export function ResponsibleAiPage() {
           </p>
           <p className="text-sm leading-relaxed text-ink-muted">
             <strong>Honest limitation:</strong> Blind Screening is a bias-reduction aid, not a legal
-            compliance certification. Name detection in free-form resume prose uses heuristics and can
-            miss unusual names or indirect identity signals such as university or employer names.
+            compliance certification. Name detection in free-form resume prose uses heuristics and
+            can miss unusual names or indirect identity signals such as university or employer
+            names.
           </p>
         </section>
 
         <section className="glass-card rounded-panel p-6 space-y-3">
-          <h2 className="font-display text-lg font-semibold">
-            What is stored & deleted
-          </h2>
+          <h2 className="font-display text-lg font-semibold">What is stored & deleted</h2>
           <p className="text-sm leading-relaxed text-ink-muted">
             The backend stores job descriptions, redacted resume text, parsed structured profiles
             (including contact details for post-blind review), screening run weights, scores, and
@@ -82,8 +81,8 @@ export function DocsPage() {
           <p className="text-xs uppercase tracking-[0.12em] text-accent">REST API</p>
           <h1 className="font-display text-3xl font-semibold">API Documentation</h1>
           <p className="text-sm text-ink-muted">
-            The FastAPI backend exposes interactive OpenAPI docs and optional{" "}
-            <code>X-API-Key</code> authentication.
+            The FastAPI backend exposes interactive OpenAPI docs and optional <code>X-API-Key</code>{" "}
+            authentication.
           </p>
         </div>
 
@@ -102,7 +101,7 @@ export function DocsPage() {
         <section className="glass-card rounded-panel p-6 space-y-4">
           <h2 className="font-display text-lg font-semibold">Quick curl examples</h2>
           <pre className="overflow-x-auto rounded-control border border-line bg-canvas p-4 font-mono text-xs leading-relaxed text-ink">
-{`# 1. Check API health
+            {`# 1. Check API health
 curl -s ${DISPLAY_API_BASE_URL}/health
 
 # 2. Create a job from a description
@@ -131,12 +130,15 @@ export function LegalPlaceholderPage({ title }: { title: string }) {
           role="note"
           className="flex items-start gap-3 rounded-panel border border-tier-potential/45 bg-tier-potential/10 p-4 text-sm text-ink"
         >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-tier-potential" aria-hidden="true" />
+          <AlertTriangle
+            className="mt-0.5 h-5 w-5 shrink-0 text-tier-potential"
+            aria-hidden="true"
+          />
           <div>
             <p className="font-semibold">Draft: not legal advice, replace before launch</p>
             <p className="mt-1 text-xs text-ink-muted">
-              This is a placeholder page for the project prototype. Replace with organization-reviewed
-              legal copy before deploying to external users.
+              This is a placeholder page for the project prototype. Replace with
+              organization-reviewed legal copy before deploying to external users.
             </p>
           </div>
         </div>

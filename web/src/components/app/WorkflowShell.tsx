@@ -117,7 +117,10 @@ export function WorkflowShell({
         <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-4 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-muted">
+              <nav
+                aria-label="Breadcrumb"
+                className="flex items-center gap-1.5 text-xs text-ink-muted"
+              >
                 <Link to="/app" className="hover:text-ink">
                   Jobs
                 </Link>

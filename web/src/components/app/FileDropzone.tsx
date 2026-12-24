@@ -1,5 +1,14 @@
 import { useId, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, FileText, Loader2, ShieldCheck, UploadCloud, X, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  Loader2,
+  ShieldCheck,
+  UploadCloud,
+  X,
+  XCircle,
+} from "lucide-react";
 
 import { appActions, useAppStore } from "../../store/appStore";
 import { runJobUpload } from "../../store/uploadManager";
@@ -105,7 +114,8 @@ export function FileDropzone({
           Drop resumes here or select files
         </p>
         <p className="mt-1 text-xs text-ink-muted">
-          PDF, DOCX, TXT, or ZIP archive · up to {maxBatchFiles} files per batch · max {maxFileSizeMb} MB each
+          PDF, DOCX, TXT, or ZIP archive · up to {maxBatchFiles} files per batch · max{" "}
+          {maxFileSizeMb} MB each
         </p>
         <div className="mt-4 flex justify-center">
           <MotionButton
@@ -126,7 +136,10 @@ export function FileDropzone({
           role="alert"
           className="flex items-start gap-2.5 rounded-panel border border-tier-potential/40 bg-tier-potential/10 px-4 py-3 text-xs text-ink"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-tier-potential" aria-hidden="true" />
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0 text-tier-potential"
+            aria-hidden="true"
+          />
           <span>{clientWarning}</span>
         </div>
       )}
@@ -185,7 +198,8 @@ export function FileDropzone({
                   )}
                   {item.stage === "failed" && (
                     <span className="inline-flex items-center gap-1 text-danger">
-                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> {item.detail || "Failed"}
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />{" "}
+                      {item.detail || "Failed"}
                     </span>
                   )}
                 </span>

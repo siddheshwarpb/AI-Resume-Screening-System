@@ -82,7 +82,9 @@ export function WeightsPanel({
 
       {knockouts.length > 0 && (
         <div className="border-t border-line pt-4 space-y-2">
-          <p className="text-xs font-medium text-ink">Knockout rules (flags candidate for review)</p>
+          <p className="text-xs font-medium text-ink">
+            Knockout rules (flags candidate for review)
+          </p>
           <div className="flex flex-wrap gap-2">
             {knockouts.map((rule, idx) => (
               <label

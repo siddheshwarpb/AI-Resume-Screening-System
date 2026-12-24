@@ -59,7 +59,9 @@ export default function MotionLabPage() {
         </section>
 
         <section key={`stage-${tick}`} className="space-y-4">
-          <p className="text-xs text-ink-muted">Template 2 & 3 · ComponentStage + RhythmicRepeater</p>
+          <p className="text-xs text-ink-muted">
+            Template 2 & 3 · ComponentStage + RhythmicRepeater
+          </p>
           <ComponentStage className="glass-card rounded-panel p-6">
             <div className="grid gap-3 sm:grid-cols-3">
               {["Skills", "Semantic", "Experience"].map((name, i) => (
@@ -74,7 +76,8 @@ export default function MotionLabPage() {
         </section>
 
         <p className="text-xs text-ink-muted">
-          Transitions: {DURATIONS.normal}s / {DURATIONS.medium}s · Curve [{EASINGS.standard.join(", ")}]
+          Transitions: {DURATIONS.normal}s / {DURATIONS.medium}s · Curve [
+          {EASINGS.standard.join(", ")}]
         </p>
       </div>
     </div>

@@ -113,7 +113,8 @@ export function ShortlistTable({
   };
 
   const renderSortIcon = (col: SortCol) => {
-    if (sortCol !== col) return <ArrowUpDown className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
+    if (sortCol !== col)
+      return <ArrowUpDown className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />;
     return sortDir === "asc" ? (
       <ArrowUp className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
     ) : (
@@ -203,7 +204,11 @@ export function ShortlistTable({
               <th scope="col" className="px-3 py-3 font-medium text-ink">
                 Candidate
               </th>
-              <th scope="col" aria-sort={ariaSortFor("total_score")} className="min-w-[260px] px-3 py-3">
+              <th
+                scope="col"
+                aria-sort={ariaSortFor("total_score")}
+                className="min-w-[260px] px-3 py-3"
+              >
                 <button
                   type="button"
                   onClick={() => toggleSort("total_score")}
@@ -231,13 +236,17 @@ export function ShortlistTable({
           </thead>
           <tbody className="divide-y divide-line">
             {filtered.map((row) => {
-              const displayName = !blind && row.contact?.full_name ? row.contact.full_name : row.label;
+              const displayName =
+                !blind && row.contact?.full_name ? row.contact.full_name : row.label;
               const checked = selectedCompareIds.includes(row.candidate_id);
               return (
                 <m.tr
                   key={row.candidate_id}
                   layout={reducedMotion ? false : "position"}
-                  transition={{ duration: reducedMotion ? 0 : DURATIONS.normal, ease: EASINGS.standard }}
+                  transition={{
+                    duration: reducedMotion ? 0 : DURATIONS.normal,
+                    ease: EASINGS.standard,
+                  }}
                   className="align-top transition-colors hover:bg-surface-2/40"
                 >
                   {onToggleCompare && (
@@ -341,7 +350,8 @@ export function ShortlistTable({
                     <span className="font-medium text-ink">{displayName}</span>
                   </div>
                   <p className="mt-0.5 text-xs tabular-nums text-ink-muted">
-                    Score {row.total_score.toFixed(1)} · {row.total_experience_years.toFixed(1)} yrs exp
+                    Score {row.total_score.toFixed(1)} · {row.total_experience_years.toFixed(1)} yrs
+                    exp
                   </p>
                 </div>
                 <TierBadge tier={row.fit_tier} />

@@ -56,7 +56,10 @@ export function NotesPanel({ candidateId }: { candidateId: number }) {
     <section aria-label="Recruiter notes" className="space-y-4">
       <h3 className="font-display text-sm font-semibold text-ink">Recruiter notes</h3>
 
-      <form onSubmit={handleSubmit} className="space-y-3 rounded-panel border border-line bg-surface-1 p-3.5">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-3 rounded-panel border border-line bg-surface-1 p-3.5"
+      >
         <div className="space-y-1">
           <label htmlFor={noteInputId} className="block text-xs font-medium text-ink">
             Add note
