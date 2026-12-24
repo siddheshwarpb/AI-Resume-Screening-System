@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme="dark"] {
+  --canvas: #050505;
+  --surface-1: #0c0c0e;
+  --surface-2: #131316;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --ink: #f5f5f6;
+  --ink-muted: #a3a3ad;
+  --ink-faint: #8e8e98;
+  --accent: #ff7a1a;
+  --accent-ink: #1a0c02;
+  --accent-glow: rgba(255, 122, 26, 0.35);
+  --highlight: rgba(255, 122, 26, 0.18);
+  --tier-strong: #3fbf7f;
+  --tier-potential: #5aa9f0;
+  --tier-low: #8b95a3;
+  --tier-review: #a78bfa;
+  --danger: #f0605d;
+
+  /* Evidence strip signals (>= 3:1 against #0C0C0E) */
+  --sig-skills: #ff7a1a;
+  --sig-semantic: #5aa9f0;
+  --sig-lexical: #34c3b3;
+  --sig-experience: #c9b8f7;
+  --sig-education: #e8e2d0;
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --canvas: #f6f7f9;
+  --surface-1: #ffffff;
+  --surface-2: #eef1f5;
+  --line: #dde1e8;
+  --line-strong: #c4cbd6;
+  --ink: #14161a;
+  --ink-muted: #555c68;
+  --ink-faint: #6b7280;
+  --accent: #c2410c;
+  --accent-ink: #ffffff;
+  --accent-glow: rgba(194, 65, 12, 0.25);
+  --highlight: #ffe8d1;
+  --tier-strong: #1b7f4b;
+  --tier-potential: #1d63b8;
+  --tier-low: #5b6776;
+  --tier-review: #6d4ab0;
+  --danger: #b42318;
+
+  /* Evidence strip signals (>= 3:1 against #FFFFFF) */
+  --sig-skills: #c2410c;
+  --sig-semantic: #1d63b8;
+  --sig-lexical: #0e766e;
+  --sig-experience: #6d4ab0;
+  --sig-education: #6b5b2e;
+
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus ring (WCAG 2.2 AA: 2px accent + contrasting offset) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Obsidian Glass card recipe (B4) */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)), var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card:hover {
+  border-color: var(--line-strong);
+}
+
+/* Blur budget <= 3 elements simultaneously; fallback when transparency reduced/unsupported */
+.glass-blur {
+  background: rgba(12, 12, 14, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="light"] .glass-blur {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-blur {
+    background: var(--surface-1);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-blur {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--surface-1);
+  }
+}
+
+/* Gradient headline fill with accessible contrast and forced-colors fallback */
+.gradient-headline {
+  background: linear-gradient(135deg, var(--ink) 15%, var(--ink-faint) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-headline-accent {
+  background: linear-gradient(135deg, var(--ink) 0%, var(--ink-muted) 55%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .gradient-headline,
+  .gradient-headline-accent {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: CanvasText;
+  }
+
+  .glass-card,
+  .glass-blur {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme="dark"] {
+    --line: rgba(255, 255, 255, 0.28);
+    --line-strong: rgba(255, 255, 255, 0.48);
+    --ink-muted: #d4d4dc;
+    --ink-faint: #b8b8c4;
+  }
+
+  [data-theme="light"] {
+    --line: #9aa3b2;
+    --line-strong: #555c68;
+    --ink-muted: #2d333d;
+  }
+}
+
+/* Marquee animation (GPU translateX only, pauses on hover/focus/reduced-motion/paused) */
+@keyframes rs-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.rs-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: rs-marquee 48s linear infinite;
+}
+
+.rs-marquee-wrap:hover .rs-marquee-track,
+.rs-marquee-wrap:focus-within .rs-marquee-track,
+.rs-paused .rs-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes rs-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rs-orbit-counter {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.rs-orbit-ring {
+  animation: rs-orbit-spin 45s linear infinite;
+}
+
+.rs-orbit-badge {
+  animation: rs-orbit-counter 45s linear infinite;
+}
+
+.rs-paused .rs-orbit-ring,
+.rs-paused .rs-orbit-badge {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-marquee-track,
+  .rs-orbit-ring,
+  .rs-orbit-badge {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* FAQ accordion grid-template-rows technique (no layout thrash) */
+.faq-content-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-item[data-open="true"] .faq-content-grid {
+  grid-template-rows: 1fr;
+}
+
+.faq-content-inner {
+  overflow: hidden;
+}

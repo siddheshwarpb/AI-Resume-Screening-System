@@ -27,3 +27,11 @@ samples/
 eval/eval_cache.db
 eval/private/
 eval/report_*.json
+
+# Web frontend build & dependencies
+web/node_modules/
+web/dist/
+web/.vite/
+web/coverage/
+web/playwright-report/
+web/test-results/
