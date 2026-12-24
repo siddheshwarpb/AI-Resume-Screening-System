@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
+import { m } from "motion/react";
 import { ArrowDown, ArrowUp, ArrowUpDown, GitCompare, Search, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import type { RankingRow, ScoringWeights, StatusUpdate } from "../../api/client";
 import { CANDIDATE_STATUSES, FIT_TIERS } from "../../config";
+import { DURATIONS, EASINGS } from "../../motion/motion";
+import { useMotionSettings } from "../../motion/MotionProvider";
 import { RankDeltaChip, TierBadge } from "../ui/Badge";
 import { EvidenceStrip } from "../ui/EvidenceStrip";
 import { MotionButton } from "../ui/MotionButton";
@@ -39,6 +42,7 @@ export function ShortlistTable({
   onRunScreening?: () => void;
   screeningPending?: boolean;
 }) {
+  const { reducedMotion } = useMotionSettings();
   const [search, setSearch] = useState("");
   const [tierFilter, setTierFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -230,7 +234,12 @@ export function ShortlistTable({
               const displayName = !blind && row.contact?.full_name ? row.contact.full_name : row.label;
               const checked = selectedCompareIds.includes(row.candidate_id);
               return (
-                <tr key={row.candidate_id} className="align-top transition-colors hover:bg-surface-2/40">
+                <m.tr
+                  key={row.candidate_id}
+                  layout={reducedMotion ? false : "position"}
+                  transition={{ duration: reducedMotion ? 0 : DURATIONS.normal, ease: EASINGS.standard }}
+                  className="align-top transition-colors hover:bg-surface-2/40"
+                >
                   {onToggleCompare && (
                     <td className="px-3 py-3.5">
                       <input
@@ -306,7 +315,7 @@ export function ShortlistTable({
                       Details
                     </MotionButton>
                   </td>
-                </tr>
+                </m.tr>
               );
             })}
           </tbody>

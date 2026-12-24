@@ -2,14 +2,25 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-import { api, type RankingsOut, type StatusUpdate } from "../../api/client";
+import {
+  api,
+  type KnockoutRule,
+  type RankingsOut,
+  type ScoringWeights,
+  type StatusUpdate,
+} from "../../api/client";
+import { CandidateDrawer } from "../../components/app/CandidateDrawer";
+import { CompareView } from "../../components/app/CompareView";
+import { DecideExportTab } from "../../components/app/DecideExportTab";
 import { FileDropzone } from "../../components/app/FileDropzone";
 import { ShortlistTable } from "../../components/app/ShortlistTable";
+import { WeightsPanel } from "../../components/app/WeightsPanel";
 import { WorkflowShell } from "../../components/app/WorkflowShell";
 import { MotionButton } from "../../components/ui/MotionButton";
 import { useToast } from "../../components/ui/Overlays";
 import { ErrorBanner, Skeleton } from "../../components/ui/Primitives";
 import { appActions, useAppStore } from "../../store/appStore";
+import { computeRankDeltas } from "../../utils/scoring";
 
 export default function JobWorkspacePage({ step }: { step: string }) {
   const { jobId: jobIdParam, candidateId: candidateIdParam } = useParams();
@@ -26,9 +37,11 @@ export default function JobWorkspacePage({ step }: { step: string }) {
   const blind = sessionBlind ?? defaultBlind;
 
   const [compareIds, setCompareIds] = useState<number[]>([]);
+  const [deltas, setDeltas] = useState<Record<number, number>>({});
 
   useEffect(() => {
     setCompareIds([]);
+    setDeltas({});
   }, [jobId]);
 
   const jobQ = useQuery({
@@ -54,7 +67,6 @@ export default function JobWorkspacePage({ step }: { step: string }) {
     queryFn: () => api.getRankings(jobId, { blind, runId: selectedRunId }),
     enabled: Number.isFinite(jobId) && jobId > 0,
     retry: (count, err) => {
-      // Do not retry 404 (no runs yet).
       if (err && typeof err === "object" && "status" in err && (err as { status: number }).status === 404) {
         return false;
       }
@@ -63,8 +75,22 @@ export default function JobWorkspacePage({ step }: { step: string }) {
   });
 
   const screenMut = useMutation({
-    mutationFn: () => api.screenJob(jobId, {}, blind),
+    mutationFn: (opts?: { weights?: ScoringWeights; knockouts?: KnockoutRule[] }) =>
+      api.screenJob(
+        jobId,
+        {
+          weights: opts?.weights ?? null,
+          knockout_rules: opts?.knockouts ?? null,
+        },
+        blind,
+      ),
     onSuccess: (data) => {
+      const prevRows = rankingsQ.data?.rankings ?? [];
+      if (prevRows.length > 0) {
+        setDeltas(computeRankDeltas(prevRows, data.rankings));
+      } else {
+        setDeltas({});
+      }
       qc.setQueryData(["rankings", jobId, blind, null], data);
       qc.invalidateQueries({ queryKey: ["runs", jobId] });
       qc.invalidateQueries({ queryKey: ["jobs"] });
@@ -110,6 +136,20 @@ export default function JobWorkspacePage({ step }: { step: string }) {
     },
   });
 
+  const deleteCandidateMut = useMutation({
+    mutationFn: (candidateId: number) => api.deleteCandidate(candidateId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["rankings", jobId] });
+      qc.invalidateQueries({ queryKey: ["job", jobId] });
+      qc.invalidateQueries({ queryKey: ["jobs"] });
+      pushToast("Candidate deleted.", "success");
+      navigate(`/app/jobs/${jobId}/shortlist`);
+    },
+    onError: (err) => {
+      pushToast(err instanceof Error ? err.message : "Could not delete candidate.", "error");
+    },
+  });
+
   const deleteJobMut = useMutation({
     mutationFn: () => api.deleteJob(jobId),
     onSuccess: () => {
@@ -148,7 +188,6 @@ export default function JobWorkspacePage({ step }: { step: string }) {
   const maxFileSizeMb = limitsQ.data?.max_file_size_mb ?? 10;
   const maxBatchFiles = limitsQ.data?.max_batch_files ?? 50;
 
-  // Backend returns 404 on GET /rankings when no run exists yet for an empty/unscreened job.
   const noRunYet =
     rankingsQ.isError &&
     typeof rankingsQ.error === "object" &&
@@ -157,7 +196,13 @@ export default function JobWorkspacePage({ step }: { step: string }) {
     (rankingsQ.error as { status: number }).status === 404;
 
   const rankingsRows = rankingsQ.data?.rankings ?? [];
+  const activeWeights = rankingsQ.data?.weights ?? job.requirements.weights;
+  const activeKnockouts = rankingsQ.data?.knockout_rules ?? job.requirements.knockout_rules ?? [];
   const activeCandidateId = candidateIdParam ? Number(candidateIdParam) : null;
+  const selectedCandidate =
+    activeCandidateId !== null
+      ? rankingsRows.find((r) => r.candidate_id === activeCandidateId) ?? null
+      : null;
 
   const toggleCompare = (cid: number) => {
     setCompareIds((prev) =>
@@ -302,6 +347,15 @@ export default function JobWorkspacePage({ step }: { step: string }) {
               </div>
             </div>
           </div>
+
+          <WeightsPanel
+            key={`req-weights-${jobId}-${rankingsQ.data?.run_id ?? 0}`}
+            initialWeights={activeWeights}
+            initialKnockouts={activeKnockouts}
+            hasCachedRun={rankingsRows.length > 0}
+            pending={screenMut.isPending}
+            onRerank={(weights, knockouts) => screenMut.mutate({ weights, knockouts })}
+          />
         </div>
       )}
 
@@ -322,14 +376,25 @@ export default function JobWorkspacePage({ step }: { step: string }) {
               qc.invalidateQueries({ queryKey: ["job", jobId] });
               qc.invalidateQueries({ queryKey: ["jobs"] });
             }}
-            onRunScreening={() => screenMut.mutate()}
+            onRunScreening={() => screenMut.mutate(undefined)}
             screeningPending={screenMut.isPending}
           />
         </div>
       )}
 
       {step === "shortlist" && (
-        <div className="space-y-4">
+        <div className="space-y-5">
+          {rankingsRows.length > 0 && (
+            <WeightsPanel
+              key={`sl-weights-${jobId}-${rankingsQ.data?.run_id ?? 0}`}
+              initialWeights={activeWeights}
+              initialKnockouts={activeKnockouts}
+              hasCachedRun
+              pending={screenMut.isPending}
+              onRerank={(weights, knockouts) => screenMut.mutate({ weights, knockouts })}
+            />
+          )}
+
           {rankingsQ.isLoading && (
             <div className="space-y-3">
               <Skeleton className="h-12 w-full" />
@@ -342,12 +407,13 @@ export default function JobWorkspacePage({ step }: { step: string }) {
             <ErrorBanner error={rankingsQ.error} onRetry={() => rankingsQ.refetch()} />
           )}
 
-          {(!rankingsQ.isLoading && (noRunYet || rankingsQ.data)) && (
+          {!rankingsQ.isLoading && (noRunYet || rankingsQ.data) && (
             <ShortlistTable
               jobId={jobId}
               rows={rankingsRows}
-              weights={rankingsQ.data?.weights}
+              weights={activeWeights}
               blind={blind}
+              deltas={deltas}
               selectedCompareIds={compareIds}
               onToggleCompare={toggleCompare}
               onOpenCompare={() =>
@@ -355,21 +421,43 @@ export default function JobWorkspacePage({ step }: { step: string }) {
               }
               onStatusChange={(candidateId, status) => statusMut.mutate({ candidateId, status })}
               onSelectCandidate={(cid) => navigate(`/app/jobs/${jobId}/shortlist/${cid}`)}
-              onRunScreening={() => screenMut.mutate()}
+              onRunScreening={() => screenMut.mutate(undefined)}
               screeningPending={screenMut.isPending}
             />
           )}
 
-          {activeCandidateId !== null && (
-            <div
-              role="region"
-              aria-label="Selected candidate summary"
-              className="rounded-panel border border-line-strong bg-surface-1 p-4 text-sm text-ink-muted"
-            >
-              Candidate #{activeCandidateId} selected — detailed evidence & notes drawer opens in Step 6.
-            </div>
-          )}
+          <CandidateDrawer
+            open={activeCandidateId !== null}
+            candidate={selectedCandidate}
+            weights={activeWeights}
+            blind={blind}
+            onClose={() => navigate(`/app/jobs/${jobId}/shortlist`)}
+            onStatusChange={(candidateId, status) => statusMut.mutate({ candidateId, status })}
+            onDeleteCandidate={(cid) => deleteCandidateMut.mutate(cid)}
+            deleting={deleteCandidateMut.isPending}
+          />
         </div>
+      )}
+
+      {step === "compare" && (
+        <CompareView
+          jobId={jobId}
+          rows={rankingsRows}
+          weights={activeWeights}
+          blind={blind}
+        />
+      )}
+
+      {step === "decide" && (
+        <DecideExportTab
+          job={job}
+          rows={rankingsRows}
+          weights={activeWeights}
+          blind={blind}
+          runId={selectedRunId ?? rankingsQ.data?.run_id}
+          onStatusChange={(candidateId, status) => statusMut.mutate({ candidateId, status })}
+          onSelectCandidate={(cid) => navigate(`/app/jobs/${jobId}/shortlist/${cid}`)}
+        />
       )}
 
       {step === "runs" && (
@@ -406,12 +494,6 @@ export default function JobWorkspacePage({ step }: { step: string }) {
               ))}
             </ul>
           )}
-        </div>
-      )}
-
-      {(step === "decide" || step === "compare") && (
-        <div className="rounded-panel border border-line bg-surface-1 p-6 text-sm text-ink-muted">
-          This section ({step}) is scheduled for Step 6 (Compare view, notes, and CSV/Markdown export).
         </div>
       )}
     </WorkflowShell>
