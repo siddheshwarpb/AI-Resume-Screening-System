@@ -168,7 +168,7 @@ export default function ComponentsGalleryPage() {
                   actionTo: "/app/settings",
                 })
               }
-              onRetry={() => pushToast({ title: "Retrying health check...", tone: "info" })}
+              onRetry={() => pushToast("Retrying health check...", "info")}
             />
             <EmptyState
               icon={<FileSearch className="h-5 w-5" />}
@@ -198,28 +198,26 @@ export default function ComponentsGalleryPage() {
           title="Disable Blind Mode?"
           description="Names and contact details will be shown. Use only for final review."
           onClose={() => setDialogOpen(false)}
-          footer={
-            <>
-              <MotionButton variant="app-secondary" size="sm" onClick={() => setDialogOpen(false)}>
-                Keep Blind
-              </MotionButton>
-              <MotionButton
-                size="sm"
-                onClick={() => {
-                  setDialogOpen(false);
-                  pushToast({ title: "Blind mode turned off for this session", tone: "warning" });
-                }}
-              >
-                Show identities
-              </MotionButton>
-            </>
-          }
-        />
+        >
+          <div className="flex justify-end gap-2">
+            <MotionButton variant="app-secondary" size="sm" onClick={() => setDialogOpen(false)}>
+              Keep Blind
+            </MotionButton>
+            <MotionButton
+              size="sm"
+              onClick={() => {
+                setDialogOpen(false);
+                pushToast("Blind mode turned off for this session", "info");
+              }}
+            >
+              Show identities
+            </MotionButton>
+          </div>
+        </Dialog>
 
         <Drawer
           open={drawerOpen}
-          title="Candidate #A101"
-          subtitle="Strong Match · Score 88.4"
+          title="Candidate #A101 · Strong Match (88.4)"
           onClose={() => setDrawerOpen(false)}
         >
           <p className="text-sm text-ink-muted">

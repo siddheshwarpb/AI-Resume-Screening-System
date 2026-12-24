@@ -119,7 +119,9 @@ describe("Interactive primitives accessibility", () => {
     render(
       wrap(
         <>
-          <Dialog open title="Confirm action" onClose={closeDialog} />
+          <Dialog open title="Confirm action" onClose={closeDialog}>
+            <p>Confirm body</p>
+          </Dialog>
           <Drawer open title="Candidate details" onClose={closeDrawer}>
             <p>Body</p>
           </Drawer>
