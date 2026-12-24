@@ -45,6 +45,7 @@ class IngestedFile:
     text: str = ""  # sanitized text (success only)
     sha256: str = ""
     reason: str = ""  # why it failed / which file it duplicates
+    injection_flags: int = 0
 
     def __post_init__(self):
         if self.text and not self.sha256:
@@ -77,6 +78,7 @@ def ingest_files(
                 text=res.text if mapped_status == "success" else "",
                 sha256=res.sha256,
                 reason=res.reason,
+                injection_flags=res.injection_flags,
             )
         )
     return adapted

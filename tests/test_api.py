@@ -183,3 +183,81 @@ def test_delete_candidate_and_job_cascades(client, db):
     assert db.query(Resume).count() == 0
     assert db.query(ScreeningRun).count() == 0
     assert db.query(CandidateScore).count() == 0
+
+
+def test_jobs_list_detail_runs_limits_csv_and_notes(client):
+    c, _ = client
+
+    # Empty jobs list and limits
+    assert c.get("/jobs").json() == {"total": 0, "jobs": []}
+    lim = c.get("/limits")
+    assert lim.status_code == 200
+    assert lim.json()["max_file_size_mb"] > 0 and lim.json()["max_batch_files"] > 0
+
+    j1 = new_job(c)
+    j2 = new_job(c)
+
+    # List jobs: newest first, paginated
+    listed = c.get("/jobs?limit=1&offset=0").json()
+    assert listed["total"] == 2
+    assert len(listed["jobs"]) == 1 and listed["jobs"][0]["id"] == j2
+
+    # Upload + screen twice on j1
+    c.post(f"/jobs/{j1}/resumes", files=files())
+    r1 = c.post(f"/jobs/{j1}/screen", json={}).json()
+    r2 = c.post(
+        f"/jobs/{j1}/screen",
+        json={"weights": {"w1": 0.5, "w2": 0.1, "w3": 0.1, "w4": 0.2, "w5": 0.1}},
+    ).json()
+    assert r2["weights"]["w1"] == 0.5
+    assert r2["rankings"][0]["total_experience_years"] > 0
+
+    detail = c.get(f"/jobs/{j1}")
+    assert detail.status_code == 200
+    assert detail.json()["candidate_count"] == 2
+    assert detail.json()["jd_text"] == JD
+    assert c.get("/jobs/9999").status_code == 404
+
+    runs = c.get(f"/jobs/{j1}/runs")
+    assert runs.status_code == 200
+    assert [r["id"] for r in runs.json()] == [r2["run_id"], r1["run_id"]]
+    assert runs.json()[0]["weights"]["w1"] == 0.5
+
+    # Historical run_id query param
+    hist = c.get(f"/jobs/{j1}/rankings?run_id={r1['run_id']}")
+    assert hist.status_code == 200
+    assert hist.json()["run_id"] == r1["run_id"]
+    assert hist.json()["weights"]["w1"] == 0.35
+
+    # CSV export: blind hides names/filenames; unblind shows them
+    csv_blind = c.get(f"/jobs/{j1}/rankings.csv")
+    assert csv_blind.status_code == 200
+    assert "text/csv" in csv_blind.headers["content-type"]
+    assert "Candidate #A101" in csv_blind.text
+    assert "Asha Patel" not in csv_blind.text and "asha.txt" not in csv_blind.text
+
+    csv_unblind = c.get(f"/jobs/{j1}/rankings.csv?blind=false")
+    assert csv_unblind.status_code == 200
+    assert "Asha Patel" in csv_unblind.text and "asha.txt" in csv_unblind.text
+
+    # Recruiter notes
+    cid = r1["rankings"][0]["candidate_id"]
+    assert c.get(f"/candidates/{cid}/notes").json() == []
+    created_note = c.post(f"/candidates/{cid}/notes", json={"note": "Strong FastAPI depth", "author": "Recruiter"})
+    assert created_note.status_code == 201
+    assert created_note.json()["note"] == "Strong FastAPI depth"
+    assert len(c.get(f"/candidates/{cid}/notes").json()) == 1
+    assert c.post(f"/candidates/{cid}/notes", json={"note": "   "}).status_code == 422
+    assert c.get("/candidates/9999/notes").status_code == 404
+    assert c.post("/candidates/9999/notes", json={"note": "hi"}).status_code == 404
+
+
+def test_new_endpoints_enforce_api_key(client, monkeypatch):
+    c, _ = client
+    monkeypatch.setenv("API_KEY", "secret")
+    assert c.get("/jobs").status_code == 401
+    assert c.get("/limits").status_code == 401
+    assert c.get("/jobs/1/runs").status_code == 401
+    assert c.get("/jobs/1/rankings.csv").status_code == 401
+    assert c.get("/candidates/1/notes").status_code == 401
+    assert c.get("/limits", headers={"X-API-Key": "secret"}).status_code == 200

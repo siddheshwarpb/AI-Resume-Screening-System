@@ -1,8 +1,9 @@
 """Job, resume-upload, screening and ranking endpoints."""
 
 import logging
+from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from api.deps import get_db, get_services, require_api_key
@@ -22,6 +23,25 @@ def _limit(name: str, default: int) -> int:
         return int(_setting(name))
     except Exception:
         return default
+
+
+@router.get("", response_model=service.JobsListOut)
+def list_jobs(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    return service.list_jobs(db, limit=limit, offset=offset)
+
+
+@router.get("/{job_id}", response_model=service.JobDetailOut)
+def get_job(job_id: int, db: Session = Depends(get_db)):
+    return service.get_job_detail(db, job_id)
+
+
+@router.get("/{job_id}/runs", response_model=list[service.ScreeningRunOut])
+def list_runs(job_id: int, db: Session = Depends(get_db)):
+    return service.list_runs(db, job_id)
 
 
 @router.post("", response_model=JobOut, status_code=201)
@@ -77,8 +97,28 @@ def screen_job(
 
 
 @router.get("/{job_id}/rankings", response_model=service.RankingsOut)
-def rankings(job_id: int, blind: bool = True, db: Session = Depends(get_db)):
-    return service.get_rankings(db, job_id, blind=blind)
+def rankings(
+    job_id: int,
+    blind: bool = True,
+    run_id: Optional[int] = Query(default=None, ge=1),
+    db: Session = Depends(get_db),
+):
+    return service.get_rankings(db, job_id, blind=blind, run_id=run_id)
+
+
+@router.get("/{job_id}/rankings.csv")
+def rankings_csv(
+    job_id: int,
+    blind: bool = True,
+    run_id: Optional[int] = Query(default=None, ge=1),
+    db: Session = Depends(get_db),
+):
+    csv_text = service.export_rankings_csv(db, job_id, blind=blind, run_id=run_id)
+    return Response(
+        content=csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="job_{job_id}_rankings.csv"'},
+    )
 
 
 @router.delete("/{job_id}", status_code=204)

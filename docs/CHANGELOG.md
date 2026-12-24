@@ -121,6 +121,16 @@ Resolved a silent password-masking bug when `uvicorn` ran programmatic Alembic m
 ### Why
 Caught during end-to-end project debugging so recruiter weight/skill/knockout edits in Tab 1 actually apply to re-scoring and screening.
 
+## [Web Step 2] - REST API Endpoints for Web UI
+### Changed
+- **`src/pipeline.py` & `src/service.py`**: Forwarded `injection_flags` to `UploadReport.injections_stripped`; added `total_experience_years` to `RankingRow` and `weights`/`knockout_rules` to `RankingsOut`; implemented `list_jobs()`, `get_job_detail()`, `list_runs()`, `export_rankings_csv()` (reusing `rows_to_csv`), `list_notes()`, and `add_note()`.
+- **`api/main.py`, `api/schemas.py`, `api/routes/jobs.py`, `api/routes/candidates.py`**: Added `GET /jobs`, `GET /jobs/{id}`, `GET /jobs/{id}/runs`, `GET /limits`, `run_id` query parameter on `GET /jobs/{id}/rankings`, `GET /jobs/{id}/rankings.csv`, `GET/POST /candidates/{id}/notes`, and optional `CORS_ORIGINS` middleware (default disabled).
+- **`tests/test_api.py`**: Added unit tests with `Services` fakes covering all new endpoints, CSV formula-injection/blind safety, notes validation, and `X-API-Key` enforcement.
+
+### Why
+Gives the React `web/` client typed REST endpoints for job management, run history/deltas, evidence-strip weights, recruiter notes, upload limits, and blind-safe CSV export without duplicating backend logic.
+
+
 
 
 

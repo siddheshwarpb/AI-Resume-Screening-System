@@ -41,3 +41,35 @@ class StatusOut(BaseModel):
     candidate_id: int
     label: str
     status: str
+
+
+class LimitsOut(BaseModel):
+    max_file_size_mb: int
+    max_batch_files: int
+
+
+class NoteCreate(BaseModel):
+    note: str
+    author: Optional[str] = None
+
+    @field_validator("note")
+    @classmethod
+    def _note_len(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Note cannot be empty.")
+        if len(v) > 2000:
+            raise ValueError("Note cannot exceed 2,000 characters.")
+        return v
+
+    @field_validator("author")
+    @classmethod
+    def _author_len(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            return None
+        if len(v) > 200:
+            raise ValueError("Author cannot exceed 200 characters.")
+        return v

@@ -14,13 +14,22 @@ from sqlalchemy.orm import Session, selectinload
 
 from src.explainability.explainer import CandidateExplanation
 from src.extraction.jd_extractor import extract_job_requirements
+from src.extraction.resume_extractor import compute_total_experience_years
 from src.extraction.structured_llm import embed_texts
-from src.pipeline import MAX_WORKERS, IngestedFile, ProcessedResume, ingest_files, process_resume, screen
+from src.pipeline import (
+    MAX_WORKERS,
+    IngestedFile,
+    ProcessedResume,
+    ingest_files,
+    process_resume,
+    rows_to_csv,
+    screen,
+)
 from src.schemas.job import JobRequirements, KnockoutRule, ScoringWeights
 from src.schemas.resume import CandidateProfile, ContactInfo
 from src.schemas.scoring import EvidenceSnippet, FitTier, MatchBreakdown
 from src.storage.cache import EMBEDDING_MODEL, cache_get, cache_set, cached_embedder, extraction_key
-from src.storage.database import Candidate, CandidateScore, Job, Resume, ScreeningRun
+from src.storage.database import Candidate, CandidateScore, Job, RecruiterNote, Resume, ScreeningRun
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +59,46 @@ class UploadReport(BaseModel):
     files_found: int = 0
     added: int = 0
     duplicates: int = 0
+    injections_stripped: int = 0
     failed: list[FailedFile] = Field(default_factory=list)
+
+
+class JobSummary(BaseModel):
+    id: int
+    role_title: str
+    created_at: datetime
+    candidate_count: int = 0
+    latest_run_id: Optional[int] = None
+
+
+class JobsListOut(BaseModel):
+    total: int
+    jobs: list[JobSummary]
+
+
+class JobDetailOut(BaseModel):
+    id: int
+    role_title: str
+    jd_text: str
+    requirements: JobRequirements
+    candidate_count: int = 0
+    created_at: datetime
+
+
+class ScreeningRunOut(BaseModel):
+    id: int
+    job_id: int
+    created_at: datetime
+    weights: ScoringWeights
+    knockout_rules: list[KnockoutRule] = Field(default_factory=list)
+
+
+class NoteOut(BaseModel):
+    id: int
+    candidate_id: int
+    created_at: datetime
+    author: Optional[str] = None
+    note: str
 
 
 class RankingRow(BaseModel):
@@ -61,6 +109,7 @@ class RankingRow(BaseModel):
     fit_tier: FitTier
     breakdown: MatchBreakdown
     status: str
+    total_experience_years: float = 0.0
     summary: str
     gaps: list[str]
     interview_questions: list[str]
@@ -74,6 +123,8 @@ class RankingsOut(BaseModel):
     job_id: int
     created_at: datetime
     blind: bool
+    weights: ScoringWeights = Field(default_factory=ScoringWeights)
+    knockout_rules: list[KnockoutRule] = Field(default_factory=list)
     rankings: list[RankingRow]
 
 
@@ -83,6 +134,71 @@ def get_job(db: Session, job_id: int) -> Job:
     if job is None:
         raise NotFound(f"Job {job_id} not found")
     return job
+
+
+def list_jobs(db: Session, limit: int = 20, offset: int = 0) -> JobsListOut:
+    total = db.scalar(select(func.count()).select_from(Job)) or 0
+    jobs = list(db.scalars(select(Job).order_by(Job.id.desc()).offset(offset).limit(limit)))
+    if not jobs:
+        return JobsListOut(total=total, jobs=[])
+
+    job_ids = [j.id for j in jobs]
+    cand_counts = dict(
+        db.execute(
+            select(Candidate.job_id, func.count(Candidate.id))
+            .where(Candidate.job_id.in_(job_ids))
+            .group_by(Candidate.job_id)
+        ).all()
+    )
+    latest_runs = dict(
+        db.execute(
+            select(ScreeningRun.job_id, func.max(ScreeningRun.id))
+            .where(ScreeningRun.job_id.in_(job_ids))
+            .group_by(ScreeningRun.job_id)
+        ).all()
+    )
+    items = [
+        JobSummary(
+            id=j.id,
+            role_title=j.role_title,
+            created_at=j.created_at,
+            candidate_count=int(cand_counts.get(j.id, 0)),
+            latest_run_id=latest_runs.get(j.id),
+        )
+        for j in jobs
+    ]
+    return JobsListOut(total=total, jobs=items)
+
+
+def get_job_detail(db: Session, job_id: int) -> JobDetailOut:
+    job = get_job(db, job_id)
+    cand_count = db.scalar(select(func.count()).select_from(Candidate).where(Candidate.job_id == job_id)) or 0
+    return JobDetailOut(
+        id=job.id,
+        role_title=job.role_title,
+        jd_text=job.jd_text,
+        requirements=JobRequirements.model_validate_json(job.requirements_json),
+        candidate_count=int(cand_count),
+        created_at=job.created_at,
+    )
+
+
+def list_runs(db: Session, job_id: int) -> list[ScreeningRunOut]:
+    get_job(db, job_id)
+    runs = list(db.scalars(select(ScreeningRun).where(ScreeningRun.job_id == job_id).order_by(ScreeningRun.id.desc())))
+    out: list[ScreeningRunOut] = []
+    for run in runs:
+        reqs = JobRequirements.model_validate_json(run.requirements_json)
+        out.append(
+            ScreeningRunOut(
+                id=run.id,
+                job_id=run.job_id,
+                created_at=run.created_at,
+                weights=reqs.weights,
+                knockout_rules=reqs.knockout_rules,
+            )
+        )
+    return out
 
 
 def create_job(db: Session, jd_text: str, svc: Services, requirements: Optional[JobRequirements] = None) -> Job:
@@ -159,6 +275,8 @@ def add_resumes(db: Session, job_id: int, files: list[tuple[str, bytes]], svc: S
         db.add(cand)
         count += 1
         report.added += 1
+        if f.injection_flags > 0:
+            report.injections_stripped += 1
     db.commit()
     return report
 
@@ -234,9 +352,12 @@ def get_rankings(db: Session, job_id: int, blind: bool = True, run_id: Optional[
     if run is None:
         raise NotFound("No screening run yet for this job. Call POST /jobs/{id}/screen first.")
 
+    run_reqs = JobRequirements.model_validate_json(run.requirements_json)
     rows: list[RankingRow] = []
     for s in sorted(run.scores, key=lambda s: s.rank):
         cand = s.candidate
+        prof = CandidateProfile.model_validate_json(cand.profile_json)
+        years = compute_total_experience_years(prof.experience) if prof.experience else prof.total_experience_years
         ex = CandidateExplanation.model_validate_json(s.explanation_json)
         row = RankingRow(
             rank=s.rank,
@@ -246,16 +367,51 @@ def get_rankings(db: Session, job_id: int, blind: bool = True, run_id: Optional[
             fit_tier=FitTier(s.fit_tier),
             breakdown=MatchBreakdown.model_validate_json(s.breakdown_json),
             status=cand.status,
+            total_experience_years=years,
             summary=ex.summary,
             gaps=ex.gaps,
             interview_questions=ex.interview_questions,
             evidence=ex.evidence,
         )
         if not blind:
-            row.contact = CandidateProfile.model_validate_json(cand.profile_json).contact
+            row.contact = prof.contact
             row.filename = cand.resumes[0].filename
         rows.append(row)
-    return RankingsOut(run_id=run.id, job_id=job_id, created_at=run.created_at, blind=blind, rankings=rows)
+    return RankingsOut(
+        run_id=run.id,
+        job_id=job_id,
+        created_at=run.created_at,
+        blind=blind,
+        weights=run_reqs.weights,
+        knockout_rules=run_reqs.knockout_rules,
+        rankings=rows,
+    )
+
+
+def export_rankings_csv(db: Session, job_id: int, blind: bool = True, run_id: Optional[int] = None) -> str:
+    data = get_rankings(db, job_id, blind=blind, run_id=run_id)
+    rows: list[dict] = []
+    for r in data.rankings:
+        b = r.breakdown
+        name = r.label if blind else ((r.contact.full_name if r.contact else None) or r.label)
+        row: dict = {
+            "ID": r.label,
+            "Candidate": name,
+            "Score": r.total_score,
+            "Tier": r.fit_tier.value,
+            "Skills": b.s_skills,
+            "Semantic": b.s_semantic if b.semantic_available else None,
+            "Lexical": b.s_lexical,
+            "Experience": b.s_experience,
+            "Education": b.s_education,
+            "Years": r.total_experience_years,
+            "Status": r.status,
+            "Flags": "; ".join(b.knockout_flags),
+        }
+        if not blind:
+            row["File"] = r.filename or ""
+        rows.append(row)
+    return rows_to_csv(rows)
 
 
 def set_status(db: Session, candidate_id: int, status: str) -> Candidate:
@@ -281,3 +437,31 @@ def delete_candidate(db: Session, candidate_id: int) -> None:
     db.delete(cand)
     db.commit()
     logger.info("candidate_deleted", extra={"candidate_id": candidate_id})
+
+
+def list_notes(db: Session, candidate_id: int) -> list[NoteOut]:
+    cand = db.get(Candidate, candidate_id)
+    if cand is None:
+        raise NotFound(f"Candidate {candidate_id} not found")
+    notes = list(
+        db.scalars(
+            select(RecruiterNote).where(RecruiterNote.candidate_id == candidate_id).order_by(RecruiterNote.id.desc())
+        )
+    )
+    return [
+        NoteOut(id=n.id, candidate_id=n.candidate_id, created_at=n.created_at, author=n.author, note=n.note)
+        for n in notes
+    ]
+
+
+def add_note(db: Session, candidate_id: int, note: str, author: Optional[str] = None) -> NoteOut:
+    cand = db.get(Candidate, candidate_id)
+    if cand is None:
+        raise NotFound(f"Candidate {candidate_id} not found")
+    item = RecruiterNote(candidate_id=candidate_id, author=author, note=note)
+    db.add(item)
+    db.commit()
+    db.refresh(item)
+    return NoteOut(
+        id=item.id, candidate_id=item.candidate_id, created_at=item.created_at, author=item.author, note=item.note
+    )

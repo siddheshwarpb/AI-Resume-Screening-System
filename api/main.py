@@ -8,12 +8,14 @@ from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from api.deps import _configured_api_key, get_db
+from api.deps import _configured_api_key, get_db, require_api_key
 from api.routes import candidates, jobs
+from api.schemas import LimitsOut
 from src import service
 from src.storage.database import init_db
 from src.utils.logging_config import reset_request_id, set_request_id, setup_logging
@@ -36,6 +38,19 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="AI Resume Screening API", version="1.0.0", lifespan=lifespan)
+
+_cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+if _cors_origins:
+    if "*" in _cors_origins:
+        logger.warning("CORS_ORIGINS contains '*': disabling credentials for safety.")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_cors_origins,
+        allow_credentials="*" not in _cors_origins,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-API-Key", "X-Request-ID"],
+    )
+
 app.include_router(jobs.router)
 app.include_router(candidates.router)
 
@@ -76,3 +91,11 @@ def health(db: Session = Depends(get_db)):
     except Exception:
         raise HTTPException(503, "Database unavailable")
     return {"status": "ok"}
+
+
+@app.get("/limits", response_model=LimitsOut, tags=["ops"], dependencies=[Depends(require_api_key)])
+def limits():
+    return LimitsOut(
+        max_file_size_mb=jobs._limit("MAX_FILE_SIZE_MB", 10),
+        max_batch_files=jobs._limit("MAX_BATCH_FILES", 50),
+    )
