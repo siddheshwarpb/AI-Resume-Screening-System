@@ -98,6 +98,11 @@ Open interactive Swagger docs at `http://127.0.0.1:8000/docs`.
 
 ---
 
+## Free Cloud Deployment ($0 / Month)
+To deploy the React website (`web/`), FastAPI service (`api/`), and PostgreSQL (`pgvector`) completely free using **Vercel / Cloudflare Pages + Render + Neon**, follow [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md) (configured via `render.yaml`, `web/vercel.json`, and `web/public/_redirects`).
+
+---
+
 ## Running with Docker Compose
 Ensure `.env` includes `GOOGLE_API_KEY` and `POSTGRES_PASSWORD` (and `API_KEY` if `APP_ENV=production`):
 

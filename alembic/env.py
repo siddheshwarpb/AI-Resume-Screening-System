@@ -5,7 +5,7 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from src.storage.database import DATABASE_URL, Base
+from src.storage.database import DATABASE_URL, Base, normalize_database_url
 
 config = context.config
 
@@ -18,11 +18,11 @@ target_metadata = Base.metadata
 def _resolve_url() -> str:
     attr_url = config.attributes.get("connection_url")
     if attr_url:
-        return attr_url
+        return normalize_database_url(attr_url)
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
-        return configured
-    return os.getenv("DATABASE_URL") or DATABASE_URL
+        return normalize_database_url(configured)
+    return normalize_database_url(os.getenv("DATABASE_URL") or DATABASE_URL)
 
 
 # other values from the config, defined by the needs of env.py,

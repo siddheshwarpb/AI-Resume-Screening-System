@@ -15,6 +15,7 @@ from src.storage.database import (
     Resume,
     ScreeningRun,
     make_engine,
+    normalize_database_url,
     run_migrations,
 )
 
@@ -128,3 +129,19 @@ def test_alembic_migrations_upgrade_empty_sqlite(tmp_path: Path):
         "cache_entries",
     }
     assert expected <= tables
+
+
+def test_normalize_database_url_converts_postgres_schemes():
+    assert (
+        normalize_database_url("postgres://user:pw@ep-host.neon.tech/neondb?sslmode=require")
+        == "postgresql+psycopg://user:pw@ep-host.neon.tech/neondb?sslmode=require"
+    )
+    assert (
+        normalize_database_url("postgresql://user:pw@ep-host.neon.tech/neondb")
+        == "postgresql+psycopg://user:pw@ep-host.neon.tech/neondb"
+    )
+    assert (
+        normalize_database_url("postgresql+psycopg://user:pw@localhost/db")
+        == "postgresql+psycopg://user:pw@localhost/db"
+    )
+    assert normalize_database_url("sqlite:///resume_screening.db") == "sqlite:///resume_screening.db"

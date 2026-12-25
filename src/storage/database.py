@@ -11,10 +11,20 @@ from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, cre
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+
+def normalize_database_url(url: str) -> str:
+    """Convert postgres:// and postgresql:// (common on Neon/Render) to SQLAlchemy psycopg v3."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
 load_dotenv()
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SQLITE_PATH = PROJECT_ROOT / "resume_screening.db"
-DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DEFAULT_SQLITE_PATH}"
+DATABASE_URL = normalize_database_url(os.getenv("DATABASE_URL") or f"sqlite:///{DEFAULT_SQLITE_PATH}")
 
 logger = logging.getLogger(__name__)
 
@@ -108,12 +118,15 @@ class CacheEntry(Base):
 
 
 def make_engine(url: Optional[str] = None):
-    url = url or DATABASE_URL
+    url = normalize_database_url(url or DATABASE_URL)
     kwargs: dict = {}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}  # the API serves from several threads
         if url in ("sqlite://", "sqlite:///") or ":memory:" in url:
             kwargs["poolclass"] = StaticPool  # in-memory DB: share one connection
+    else:
+        kwargs["pool_pre_ping"] = True
+        kwargs["pool_recycle"] = 300
     eng = create_engine(url, **kwargs)
     if eng.dialect.name == "sqlite":
 
