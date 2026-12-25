@@ -1,6 +1,26 @@
 # AI Resume Screening System
 
-An explainable, hybrid ML/NLP + Gemini resume screening and candidate ranking workspace with both a Streamlit recruiter UI (`app.py`) and a persistent FastAPI REST service (`api/`).
+An explainable, hybrid ML/NLP + Gemini resume screening and candidate ranking platform featuring a React + TypeScript web app (`web/`), a persistent FastAPI REST service (`api/`), and a legacy Streamlit prototype (`app.py`).
+
+---
+
+## UI Screenshots
+
+### Landing Page (Desktop & Mobile)
+![Landing page on desktop](docs/screenshots/landing-desktop.png)
+
+### Recruiter Workspace — Shortlist (Obsidian Dark & Light Themes)
+![Recruiter shortlist in dark theme](docs/screenshots/workspace-shortlist-dark.png)
+![Recruiter shortlist in light theme](docs/screenshots/workspace-shortlist-light.png)
+
+### Candidate Deep-Dive Drawer & Side-by-Side Comparison
+![Candidate evidence drawer](docs/screenshots/candidate-drawer.png)
+![Candidate comparison view](docs/screenshots/workspace-compare.png)
+
+### Extracted Requirements, Decision & Export, Mobile Responsive View
+| Requirements & Weights | Decide & Export | Mobile (360px) |
+| :---: | :---: | :---: |
+| ![Extracted requirements](docs/screenshots/workspace-requirements.png) | ![Decide and export](docs/screenshots/workspace-decide-export.png) | ![Mobile hero view](docs/screenshots/landing-mobile.png) |
 
 ---
 
